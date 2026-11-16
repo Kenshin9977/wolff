@@ -2,7 +2,10 @@
   // attachment (31), HydraX Attachment.cs: data only
   // nested: also its assets loaded inline inside another asset (core_common keeps its lasers
   // steadyaim_*_laser and its playerfxtables cp/mp/zm_playerfx so; the other types may be)
+  // A zone keeps them inside the weapons (the 64 attachments a weapon points at, 0x38: the walker's
+  // weapon table LIST|0x38|64|0x8 -> SUB*|0x0|attachment), not at its top level.
   "gdf": "attachment.gdf",
   "constants": { "configstringFileType": "ATTACHMENTFILE" },
-  "nested": true
+  "nested": true,
+  "found_in": [ { "zone_type": "weapon", "pointers": "0x38", "count": 64 } ]
 }

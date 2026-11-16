@@ -142,7 +142,10 @@
     {"offset": "0x344", "name": "gadget_power_round_end_active_penalty", "source": "engine", "kind": "int", "form": "int", "observed": 36, "examples": []},
     {"offset": "0x36c", "name": "gadget_pulse_speed", "source": "engine", "kind": "float", "form": "float", "observed": 533, "examples": []},
 
-    {"offset": "0x410", "name": "guidedmissiletype", "source": "engine", "kind": "int", "form": "int", "observed": 60, "examples": []},
+    // guidedMissileType: the exe's script field table row (rdata 0xd6e66a0: hash 0x5a70fda5, the scripts'
+    // var_5a70fda5; tunables, offset 0x410, 4 bytes) reads it with 0x7ff63a7b0a20 -> 0x7ff63a7b2610, which
+    // names the value by the table 0x7ff63df88830 (12 names, below; BlackOpsColdWar_dump.exe)
+    {"offset": "0x410", "name": "guidedmissiletype", "source": "engine", "kind": "int", "form": "int", "values": {"0": "None", "1": "Sidewinder", "2": "Hellfire", "3": "Javelin", "4": "Ballistic", "5": "WireGuided", "6": "TVGuided", "7": "Drone", "8": "HeatSeeking", "9": "Robotech", "10": "DynamicImpactPoint", "11": "Drunken"}, "observed": 60, "examples": []},
 
     {"offset": "0x430", "name": "hipSpreadSlideMin", "source": "engine", "kind": "int", "form": "int", "observed": 363, "examples": []},
 
