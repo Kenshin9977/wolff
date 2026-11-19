@@ -1,0 +1,55 @@
+{
+  "name": "s4",
+  "title": "Call of Duty: Vanguard (S4)",
+  "status": "phase 0 skeleton (2026-11-19): container read by Wolff (IWffa100 version 11, 0x98-byte header), asset type names from the exe's plain .data, zone header checked; no dump yet, so no addresses and no tables. Every value under rva, globals, asset_dispatch, zone_load and asset_link is to be read from the dump (zk.py discover, then by hand), by analogy with profiles/iw8 (the same container family and zone header).",
+  "note": "Steam install (appid 1985820, buildid 25235735): Vanguard.exe of 317 017 072 bytes, PE timestamp 2026-08-19, two .text sections of entropy 8.00 (Arxan: the exe must be dumped, C:\\tmp\\vanguard\\dump\\HOWTO.txt). .rdata and .data are plain: the asset type name table (146 names, types.json) was read from them. Zones: .ff and .fp at the install's root, no CASC.",
+  "image_base": "0x140000000",
+  "image_base_note": "the PE's preferred base: replace with the dump's ImageBase (Cordycep's dumps keep the runtime base: iw8 0x7ff629d90000)",
+  "ghidra": {
+    "project_name": "s4dump",
+    "epilogue_tags": []
+  },
+  "zone_format": "iw8",
+  "zone_format_note": "the decompressed zone starts with Modern Warfare 2019's 0x20-byte XAssetList {u64 stringCount, strings (-2: inline), u64 assetCount, assets (-2)}, then the string slots and their text, then the asset array of {u64 type, u64 header}: byte for byte the shape of an iw8 zone (code_post_gfx: 289 strings, 3 914 assets; code_pre_gfx: none, 65 assets), so formats/IW8.cpp reads it",
+  "transcriber": "asm",
+  "rva": {},
+  "rva_todo": "from the dump, as iw8 has them: file_read (DB_ReadXFile; Cordycep's ReadXFile pattern), load_stream, load_string, load_string_ptr (interned through AllocateUniqueString: Cordycep's pattern), push, pop, insert_ptr, alloc, resolve, resolve_deref, advance (the aligner and the asset offset lists: Cordycep's AddAssetOffset, XAssetOffsetList)",
+  "globals": {},
+  "globals_todo": "block_index, stream_pos, block_table (Cordycep's AssignFastFileMemoryPointers sets it), block_cursors, stack_depth",
+  "asset_dispatch": {},
+  "asset_dispatch_todo": "fn (Load_XAsset's type switch), var (varXAsset), flag; ParseFastFile (Cordycep's pattern) calls it in the asset loop",
+  "stream": {
+    "blocks": 8,
+    "block_entry_size": 16,
+    "marker_inline": "0xfffffffffffffffe",
+    "marker_resident": "0xffffffffffffffff",
+    "marker_other": [
+      "0xfffffffffffffffd"
+    ],
+    "backref_style": "block32",
+    "stream_note": "iw8's values as the starting hypothesis (the zone's inline markers are -2 as in iw8: checked on code_post_gfx's list); every one to confirm on the dump: blocks, dead_blocks, flag_inverted, growing_blocks, resident_slot, backref_asset_bit, advance_wrappers, pointer_ifs, byte_strings"
+  },
+  "inert_base": [],
+  "tables": {
+    "generated": "tables.generated.txt",
+    "hand": "tables.hand.txt",
+    "inert_proven": "inert.proven.txt",
+    "inert_reach": "inert.reach.txt",
+    "blocks": "blocks.txt"
+  },
+  "release": {
+    "identical_zones_min": 0,
+    "reads_ratio_min": 1.0,
+    "occurrences_min": 0
+  },
+  "zone_load": {
+    "style": "iw8",
+    "header_size": "0x0",
+    "asset_list_size": "0x20",
+    "list_block": 5,
+    "zone_load_todo": "list_block (iw8: 5), var_asset_list, var_string_list, load_string_list, init_alignment (Cordycep's InitAssetAlignmentInternal), all from ParseFastFile"
+  },
+  "asset_link": {},
+  "asset_link_todo": "fn (Cordycep's LinkGenericXAsset), sizes (the u32-per-type table GetXAssetTypeSize reads)",
+  "crt": {}
+}
