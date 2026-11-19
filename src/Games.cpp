@@ -40,6 +40,13 @@ namespace wolff
             std::vector<uint32_t> Types;
             return Iwff::ReadSections(Path, 0xe0, Magic, Types) && HasBo7Section(Types);
         }
+        // Vanguard by a file's header: IWffa100 version 11 like Modern Warfare 2019, but a 0x98-byte
+        // header ("IWffs100" at 0x98; Modern Warfare 2019's at 0x88). Every one of the Steam
+        // install's 5 797 .ff (Iwff.cpp's version-11 layouts)
+        bool VanguardHeader(const std::string& Path)
+        {
+            return Iwff::HeaderSizeOf(Path) == 0x98;
+        }
 
         std::string LowerAscii(std::string S)
         {
@@ -111,6 +118,9 @@ namespace wolff
             // the blocked LZ4 container, version 0x653
             { "IW7", "Infinite Warfare",     "iw7_ship.exe",        "IWff0100", 1619 },
             { "IW7", "Infinite Warfare",     "iw7_ship.exe",        "IWffu100", 1619 },
+            // Vanguard shares Modern Warfare 2019's version 11, claimed by its header's size; Modern
+            // Warfare 2019 answers the rest (no claim)
+            { "S4", "Vanguard", "Vanguard.exe", "IWffa100", 11, nullptr, VanguardHeader, "s4" },
             { "IW8", "Modern Warfare (2019)", "ModernWarfare.exe", "IWffa100", 11 },
             { "MWIII", "Modern Warfare III (2023)", "cod23-cod.exe", "IWffa100", 24 },
             // WWII names its version; Advanced Warfare (version 0x72e) is the magic-only match for the

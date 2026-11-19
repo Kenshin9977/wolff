@@ -5,8 +5,9 @@
 // The "IWffa100" fast file container of the Infinity Ward family since Modern Warfare (2019):
 // a header, optional typed sections, then a stream of Oodle blocks with hash blocks spliced in,
 // and the .fp update patch ("IWffd100", VCDIFF over the whole base zone) applied when it sits
-// beside the .ff. Each header version's constants are one Layout (Modern Warfare 2019's version 11,
-// Modern Warfare III's 24, Black Ops 6 and 7's 25: Iwff.cpp's RegisterBuiltins); the decoding is one.
+// beside the .ff. Each header version's constants are one Layout (Modern Warfare 2019's and Vanguard's
+// version 11, Modern Warfare III's 24, Black Ops 6 and 7's 25: Iwff.cpp's RegisterBuiltins); the
+// decoding is one. Layouts sharing a header version are told apart by MagicAtHeaderEnd.
 
 #include <cstddef>
 #include <cstdint>
@@ -22,6 +23,10 @@ namespace wolff::Iwff
         // The .ff header, and the patched one inside a .fp (a 0x38-byte patch header, the base
         // header, the patched header)
         size_t HeaderSize = 0;
+        // When set, the 8 bytes right after the header: the layout reads a file only when they are
+        // there. How layouts sharing a header version are told apart (version 11: Modern Warfare
+        // 2019's "IWffs100" at 0x88, Vanguard's at 0x98); the first registered that matches reads it.
+        const char* MagicAtHeaderEnd = nullptr;
         // The decompressed zone's size, u64 in the header; checked against the stream's when set
         size_t ZoneSizeAt = 0;
         bool CheckZoneSize = false;
@@ -42,11 +47,19 @@ namespace wolff::Iwff
     };
 
     // Registers Layout's header version with the fast file containers (FastFile.h's
-    // RegisterFastFileContainer, magic "IWffa100"); the built-in versions are registered already
+    // RegisterFastFileContainer, magic "IWffa100"); the built-in versions are registered already.
+    // A layout of a version already registered is added beside the others (or replaces the one of
+    // the same HeaderSize).
     void Register(const Layout& L);
 
-    // The built-in layouts (versions 11, 24, 25), registered (FastFile.h's RegisterBuiltins calls it)
+    // The built-in layouts (versions 11 twice, 24, 25), registered (FastFile.h's RegisterBuiltins calls it)
     void RegisterBuiltins();
+
+    // The header size of the layout reading this "IWffa100" file (its first bytes, at least the
+    // header and 8 more), 0 when none does
+    size_t HeaderSizeOf(ByteView Head);
+    // The same for a file on disk (read only to its header)
+    size_t HeaderSizeOf(const std::string& FilePath);
 
     // The typed sections of a header version-25 file at At: where they end, and the blob size one
     // of them gives. False if they do not parse.

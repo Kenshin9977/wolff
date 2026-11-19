@@ -1,5 +1,5 @@
-// The "IWffa100" container shared by Modern Warfare 2019, Modern Warfare III, Black Ops 6 and
-// Black Ops 7 (Iwff.h): one decoder, each header version's constants one Layout.
+// The "IWffa100" container shared by Modern Warfare 2019, Vanguard, Modern Warfare III, Black Ops 6
+// and Black Ops 7 (Iwff.h): one decoder, each header version's constants one Layout.
 
 #include <wolff/FastFile.h>
 #include <wolff/Iwff.h>
@@ -33,10 +33,39 @@ namespace
     constexpr uint32_t SectionBlob = 0x7337dacf;  // u64 at 0: the bytes between the sections and the stream
 
     std::shared_mutex LayoutsLock;
-    std::map<uint32_t, Iwff::Layout>& Layouts()
+    // by header version, in registration order
+    std::map<uint32_t, std::vector<Iwff::Layout>>& Layouts()
     {
-        static std::map<uint32_t, Iwff::Layout> Rows;
+        static std::map<uint32_t, std::vector<Iwff::Layout>> Rows;
         return Rows;
+    }
+
+    bool LayoutReads(const Iwff::Layout& L, ByteView Head)
+    {
+        if (L.MagicAtHeaderEnd == nullptr)
+            return true;
+        return Head.size() >= L.HeaderSize + 8 && std::memcmp(Head.data() + L.HeaderSize, L.MagicAtHeaderEnd, 8) == 0;
+    }
+
+    // The layout reading the file whose first bytes are Head (its header version's first that matches)
+    bool FindLayout(ByteView Head, Iwff::Layout& Out, std::string& Error)
+    {
+        const uint32_t Version = FastFileInternal::ReadU32(Head, 8);
+        std::shared_lock<std::shared_mutex> Hold(LayoutsLock);
+        const auto Found = Layouts().find(Version);
+        if (Found == Layouts().end())
+        {
+            Error = std::format("no IWffa100 layout for header version {}", Version);
+            return false;
+        }
+        for (const auto& L : Found->second)
+            if (LayoutReads(L, Head))
+            {
+                Out = L;
+                return true;
+            }
+        Error = std::format("no IWffa100 layout of header version {} matches this header", Version);
+        return false;
     }
 
     // The first of the layout's Oodle libraries the context's provider has
@@ -288,16 +317,8 @@ namespace
             return false;
         }
         Iwff::Layout L;
-        {
-            std::shared_lock<std::shared_mutex> Hold(LayoutsLock);
-            const auto Found = Layouts().find(FastFileInternal::ReadU32(File, 8));
-            if (Found == Layouts().end())
-            {
-                Error = std::format("no IWffa100 layout for header version {}", FastFileInternal::ReadU32(File, 8));
-                return false;
-            }
-            L = Found->second;
-        }
+        if (!FindLayout(File, L, Error))
+            return false;
         if (File.size() < L.HeaderSize + 12)
         {
             Error = "file is shorter than its header";
@@ -356,9 +377,33 @@ namespace Iwff
     {
         {
             std::unique_lock<std::shared_mutex> Hold(LayoutsLock);
-            Layouts()[L.HeaderVersion] = L;
+            auto& Rows = Layouts()[L.HeaderVersion];
+            const auto Same = std::find_if(Rows.begin(), Rows.end(), [&](const Layout& R) { return R.HeaderSize == L.HeaderSize; });
+            if (Same != Rows.end())
+                *Same = L;
+            else
+                Rows.push_back(L);
         }
         RegisterFastFileContainer("IWffa100", L.HeaderVersion, Decode);
+    }
+
+    size_t HeaderSizeOf(ByteView Head)
+    {
+        wolff::RegisterBuiltins();
+        if (Head.size() < 12 || std::memcmp(Head.data(), "IWffa100", 8) != 0)
+            return 0;
+        Layout L;
+        std::string Unused;
+        return FindLayout(Head, L, Unused) ? L.HeaderSize : 0;
+    }
+
+    size_t HeaderSizeOf(const std::string& FilePath)
+    {
+        std::ifstream In(std::filesystem::path(FilePath), std::ios::binary);
+        std::vector<uint8_t> Head(0x200);
+        In.read(reinterpret_cast<char*>(Head.data()), (std::streamsize)Head.size());
+        Head.resize((size_t)In.gcount());
+        return HeaderSizeOf(ByteView(Head.data(), Head.size()));
     }
 
     void RegisterBuiltins()
@@ -375,12 +420,32 @@ namespace Iwff
             Layout L;
             L.HeaderVersion = 11;
             L.HeaderSize = 0x88;
+            L.MagicAtHeaderEnd = "IWffs100";
             L.ZoneSizeAt = 0x20;
             L.AuthBeforeStream = 0x8000;
             L.HashEveryBytes = 0x800000;
             // The game ships oo2core_7_win64.dll; oo2core_8 decodes the same blocks
             L.OodleDlls = { "oo2core_8_win64.dll", "oo2core_7_win64.dll" };
             L.Title = "Modern Warfare blocks";
+            Register(L);
+        }
+        // Vanguard (2021), header version 11 too: Modern Warfare 2019's container with a 0x98-byte
+        // header (the zone size still at 0x20; xfile versions 0x13a8..0x140f at 0xc), "IWffs100" at
+        // 0x98 and its 0x8000 bytes, the same stream (Oodle Kraken, a 0x4000-byte hash hole after
+        // every 0x800000 stream bytes). Its .fp ("IWffd100" version 6): the 0x38-byte patch header,
+        // the base and the patched 0x98-byte headers, then the same VCDIFF stream. Checked on the
+        // Steam install (buildid 25235735) against a Python decoder: code_pre_gfx, code_post_gfx,
+        // _tr zones and their .fp.
+        {
+            Layout L;
+            L.HeaderVersion = 11;
+            L.HeaderSize = 0x98;
+            L.MagicAtHeaderEnd = "IWffs100";
+            L.ZoneSizeAt = 0x20;
+            L.CheckZoneSize = true;
+            L.AuthBeforeStream = 0x8000;
+            L.HashEveryBytes = 0x800000;
+            L.Title = "Vanguard blocks";
             Register(L);
         }
         // Modern Warfare III (2023), header version 24, and its .fp update patch: a 0xe0-byte header
