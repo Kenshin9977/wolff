@@ -70,7 +70,13 @@
     "pointer_ifs_note": "the Ptr loaders are IF chains on their own field, one arm per marker (iw8's shape: 0x6c17560)",
     "backref_asset_bit": 36,
     "backref_asset_note": "resolve 0x5266700: with bit 36 set the offset adds 0x21eba10(block)",
-    "derive_with_empties": true
+    "derive_with_empties": true,
+    "growing_blocks": [
+      7,
+      8,
+      9
+    ],
+    "growing_note": "the emulator's recordings of the 41 sample zones up to 150 MB: reads land in 1 (asset headers and temp data: pop 0x29c88e0 rewinds it; 78 023 reads), 7 (665 223 reads, 261 MB), 8 (215) and 9 (25 reads, 36 MB); 6 memsets"
   },
   "inert_base": [],
   "tables": {
