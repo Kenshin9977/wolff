@@ -71,6 +71,8 @@
     "backref_asset_bit": 36,
     "backref_asset_note": "resolve 0x5266700: with bit 36 set the offset adds 0x21eba10(block)",
     "derive_with_empties": true,
+    "array_readers": ["0x6c885b0", "0x6c3d900"],
+    "array_readers_note": "array readers (count in rdx, Load_Stream of count x stride, then each element) whose callers leave no heap pointer in r8: f6c887e0 0x6c88840 (`movsxd rdx, [rax + 8]; call 0x6c885b0`), f6c3e030 0x6c3e111; the recorder's array test misses them and the per-occurrence check looked for one struct at the array's base",
     "growing_blocks": [
       7,
       8,
