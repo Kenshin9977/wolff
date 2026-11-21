@@ -80,7 +80,9 @@ wolff::SetDefaultContext({ &Mine, nullptr });        // nullptr: the default Ood
 
 Oodle cannot be redistributed: Wolff loads the games' own `oo2core_*_win64.dll` (6 for Black Ops
 4, 8 for Cold War and the `IWffa100` titles, 7) at run time, from the exe's folder and the
-search directories you give, each with up to three parent folders:
+search directories you give, each with up to three parent folders. `FastFile::Decompress` adds the
+game's folder itself (`Context::Install`, else the fast file's folder) before it reads a block; a
+DLL not found is looked for again only once a folder has been added:
 
 ```cpp
 wolff::OodleDllLoader Oodle({ "C:/Games/Call of Duty Black Ops 4" });

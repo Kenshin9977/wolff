@@ -9,6 +9,7 @@
 #endif
 #include <Windows.h>
 
+#include <algorithm>
 #include <format>
 
 namespace
@@ -77,6 +78,9 @@ namespace wolff
         std::lock_guard<std::mutex> Guard(Lock);
         for (const auto& L : Loaded)
             if (L->Name == Name) return L.get();
+        // not found before, and no folder added since: not looked for again
+        const auto Miss = std::find_if(Missed.begin(), Missed.end(), [&](const auto& M) { return M.first == Name; });
+        if (Miss != Missed.end() && Miss->second == Dirs.size()) return nullptr;
 
         // the system's search first (beside the exe), then each directory and up to three parents
         const std::wstring File = Wide(Name);
@@ -95,11 +99,12 @@ namespace wolff
                 }
                 if (H != nullptr) break;
             }
-        if (H == nullptr) return nullptr;
-        auto Decode = (OodleLZ64_DecompressDef)GetProcAddress(H, "OodleLZ_Decompress");
+        auto Decode = H != nullptr ? (OodleLZ64_DecompressDef)GetProcAddress(H, "OodleLZ_Decompress") : nullptr;
         if (Decode == nullptr)
         {
-            FreeLibrary(H);
+            if (H != nullptr) FreeLibrary(H);
+            if (Miss != Missed.end()) Miss->second = Dirs.size();
+            else Missed.emplace_back(std::string(Name), Dirs.size());
             return nullptr;
         }
         auto L = std::make_unique<Library>();
@@ -115,7 +120,14 @@ namespace wolff
         OodleProvider* P = Ctx.Oodle != nullptr ? Ctx.Oodle : DefaultContext().Oodle;
         const OodleDecompressor* D = P != nullptr ? P->Find(Name) : nullptr;
         if (D == nullptr)
-            Error = std::format("{} need {}: it is in neither the game's folder nor beside the program", Title, Name);
+            Error = OodleMissing(Name, Title);
         return D;
+    }
+
+    std::string OodleMissing(std::string_view Libraries, std::string_view Title)
+    {
+        return std::format("{} need {}, found neither beside the program nor in the game's folder: copy it from the game's "
+                           "folder (beside its exe) next to the program's exe",
+                           Title, Libraries);
     }
 }

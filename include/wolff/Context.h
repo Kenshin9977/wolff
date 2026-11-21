@@ -70,12 +70,17 @@ namespace wolff
         virtual ~OodleProvider() = default;
         // nullptr when that library is not available
         virtual const OodleDecompressor* Find(std::string_view Library) = 0;
+        // A folder the games' DLLs may be in (the install of what is being read: FastFile::Decompress
+        // gives Context::Install, else the fast file's folder); a provider that searches no folder
+        // ignores it
+        virtual void AddSearchDir(const std::filesystem::path& Dir) { (void)Dir; }
     };
 
     // The default OodleProvider: loads the named DLL at run time, the system's search first (the
     // exe's folder), then each search directory and up to three of its parents (a game's install
     // given as its zone folder). One slot per DLL name, loaded once and kept; a library not found
-    // is looked for again on the next Find (a search directory may have been added since).
+    // is looked for again only once a search directory has been added since (a missing DLL is not
+    // probed on disk for every block that asks for it).
     class OodleDllLoader final : public OodleProvider
     {
     public:
@@ -85,7 +90,7 @@ namespace wolff
         OodleDllLoader(const OodleDllLoader&) = delete;
         OodleDllLoader& operator=(const OodleDllLoader&) = delete;
 
-        void AddSearchDir(const std::filesystem::path& Dir);
+        void AddSearchDir(const std::filesystem::path& Dir) override;
         const OodleDecompressor* Find(std::string_view Library) override;
 
     private:
@@ -93,6 +98,7 @@ namespace wolff
         std::mutex Lock;
         std::vector<std::filesystem::path> Dirs;
         std::vector<std::unique_ptr<Library>> Loaded;
+        std::vector<std::pair<std::string, size_t>> Missed;   // a name not found, with Dirs' count then
     };
 
     // How Wolff gets a key no KeyProvider gave
@@ -134,6 +140,10 @@ namespace wolff
                 std::string& Error);
 
     // Ctx's decoder for Library (the default loader when Ctx names no provider); nullptr with Error
-    // when it is not available. Title names what needs it, for the error.
+    // (OodleMissing) when it is not available. Title names what needs it, for the error.
     const OodleDecompressor* GetOodle(const Context& Ctx, std::string_view Library, std::string_view Title, std::string& Error);
+
+    // The one line said when Libraries ("oo2core_8_win64.dll", or "a or b") is found nowhere: what
+    // needs it (Title) and where to copy it from and to
+    std::string OodleMissing(std::string_view Libraries, std::string_view Title);
 }

@@ -535,6 +535,11 @@ bool FastFile::Decompress(const std::string& FilePath, ZoneBytes& Zone, std::str
     Zone.clear();
     Error.clear();
 
+    // The game's own Oodle is in its install: the context's, else the fast file's folder (the
+    // loader looks up to three folders above it), before any block asks for it
+    if (OodleProvider* P = Ctx.Oodle != nullptr ? Ctx.Oodle : DefaultContext().Oodle)
+        P->AddSearchDir(!Ctx.Install.empty() ? Ctx.Install : std::filesystem::path(FilePath).parent_path());
+
     const auto Info = Identify(FilePath);
 
     if (Info.Format == FastFileFormat::Unknown)

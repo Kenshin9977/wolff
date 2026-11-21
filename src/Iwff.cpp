@@ -50,7 +50,7 @@ namespace
             Names += Names.empty() ? "" : " or ";
             Names += Dll;
         }
-        Error = std::format("{} need {}: it is in neither the game's folder nor beside the program", L.Title, Names);
+        Error = OodleMissing(Names, L.Title);
         return nullptr;
     }
 
