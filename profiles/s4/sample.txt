@@ -1,0 +1,60 @@
+# Provisional sample, 2026-11-19, picked by hand before the dump (no tables yet, so not by type
+# coverage): the code zones, the common/global set Cordycep's CoDVGHandler.toml loads, techsets
+# (IW8 keeps materials there), the localized and ww_ zones of a few, one zone per _tr family (the
+# median-sized one), a few maps and campaign levels of every mode. Redo with `zk.py sample` once
+# the tables read (each asset type >= min(3, install)).
+code_pre_gfx
+code_post_gfx
+eng_code_pre_gfx
+eng_code_post_gfx
+ww_code_post_gfx
+ui_boot
+ui_mp
+ui_sp
+ui
+global
+global_mp
+global_core_mp
+global_stream_mp
+global_cp
+global_sp
+comms_mp
+common
+common_mp
+common_base_mp
+common_core_mp
+common_stream_mp
+common_cp
+common_sp
+eng_common_mp
+eng_global_mp
+techsets_global
+techsets_ui
+techsets_common
+techsets_common_mp
+techsets_mp_shipment_s4
+techsets_sp_midway
+mp_shipment_s4
+mp_m_ftue
+mp_codcaster
+mp_frontend9
+mp_red_star
+eng_mp_shipment_s4
+ww_mp_shipment_s4
+sp_midway
+eng_sp_midway
+cp_zm_skorpion
+srv_mp_shipment_s4
+srv_sp_midway
+mp_av_cosmetic_charm_cdlsalt_00_lod0_l14_tr
+mp_aw_moscar32_barrel_fl_00_lod0_l15_tr
+mp_aw_gecho43_mag_x_00_lod0_l15_tr
+mp_bd_c_s4_mp_rus_polina_26_lod0_l14_tr
+mp_hd_head_mp_f_l_bailey_13_lod0_l13_tr
+mp_vh_c_s4_vm_mp_usa_wade_14_lod0_tr
+mp_wv_fsierra_00_lod0_tr
+mp_ww_fsierra_00_lod0_l13_tr
+sp_elalamein_geo_fort_cliff_03_tr
+sp_tobruk_geo_tunnels_tr
+sp_tonga_house_tr
+cp_zm_skorpion_hall_tr

@@ -15,7 +15,7 @@ Extracted from [GrayWolf](https://github.com/Kenshin9977/GrayWolf), which reads 
 | flexible (`TAFF`/`TAFA`), `.fd` patch | Black Ops Cold War (Oodle 8) |
 | LZ4 blocks (`S1ffu100`/`S1ff0100`) | Advanced Warfare, MW Remastered, WWII (signed) |
 | blocked LZ4 (`IWff0100`/1619), shared stream | Infinite Warfare |
-| `IWffa100` (versions 11, 24, 25), `.fp` patch | MW 2019, MW III, Black Ops 6, Black Ops 7 (Oodle 7/8) |
+| `IWffa100` (versions 11, 24, 25), `.fp` patch | MW 2019, Vanguard (version 11, 0x98-byte header), MW III, Black Ops 6, Black Ops 7 (Oodle 7/8) |
 | sealed IW4 stream (`IWff0100`/461), `.ifs` archives | Call of Duty Online |
 
 ```cpp

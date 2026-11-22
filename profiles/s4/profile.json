@@ -1,0 +1,115 @@
+{
+  "name": "s4",
+  "title": "Call of Duty: Vanguard (S4)",
+  "note": "Addresses from the decrypted Vanguard.exe (Cordycep 2.9.4.0 dump of 2026-11-20, PE timestamp 1787140053 = the Steam install's, buildid 25235735), flattened (file offset == RVA). Every primitive read by disassembly; the stream code is Modern Warfare 2019's function for function (the same instructions, other addresses) with two more blocks: ten blocks instead of eight, the memset block 6 (iw8 4) and the asset block 7 (iw8 5). Cordycep's CoDVGHandler.toml patterns resolve to the same functions (C:\\tmp\\vanguard\\dump\\sig_resolve.txt): ParseFastFile 0x29c8bb0, ReadXFile 0x29bd4c0, AllocateUniqueString 0x2b134e0, LinkGenericXAsset 0x29bedc0, GetXAssetTypeSize 0x29bc260, InitAssetAlignmentInternal 0x21eb4c0, AddAssetOffset 0x21ec310, XAssetOffsetList 0xb26b080, AssignFastFileMemoryPointers 0x29c86a0.",
+  "image_base": "0x7ff62aed0000",
+  "ghidra": {
+    "project_name": "s4dump",
+    "epilogue_tags": []
+  },
+  "zone_format": "iw8",
+  "zone_format_note": "the decompressed zone starts with Modern Warfare 2019's 0x20-byte XAssetList {u64 stringCount, strings (-2: inline), u64 assetCount, assets (-2)}, then the string slots and their text, then the asset array of {u64 type, u64 header}: byte for byte the shape of an iw8 zone, and ParseFastFile 0x29c8bb0 is iw8's 0x36b1600 with push(7) for push(5)",
+  "transcriber": "asm",
+  "rva": {
+    "file_read": "0x29bd4c0",
+    "load_stream": "0x29c8d30",
+    "load_string": "0x29c8e10",
+    "load_string_ptr": "0x29c8d80",
+    "push": "0x29c8990",
+    "pop": "0x29c88e0",
+    "insert_ptr": "0x29c87b0",
+    "alloc": "0x5266630",
+    "resolve": "0x5266700",
+    "resolve_deref": "0x5266690",
+    "advance": "0x21eb810"
+  },
+  "rva_note": "file_read = DB_ReadXFile(dst, n) 0x29bd4c0 (Cordycep's ReadXFile). Load_Stream 0x29c8d30 (3 024 call sites): `cmp ecx, 1; je ret` (flag 1 reads nothing), block 6 memsets (0x7623f90), any other block reads through file_read, then the position 0x103d9410 advances. load_string 0x29c8e10: the text one byte at a time through file_read; load_string_ptr 0x29c8d80 the same then AllocateUniqueString 0x2b134e0, *p = its index. push 0x29c8990 / pop 0x29c88e0: a stack at 0x103d9470 (16 bytes a level: the position at +0, the block at +8) whose depth is 0x103d9870; pop rewinds block 1 and aligns block 2 to 32. insert_ptr 0x29c87b0: push(7), advance(7), 8 bytes, pop. alloc 0x5266630: advance(7) and the position (the asset list's; 0x5266650 the same). resolve 0x5266700 / resolve_deref 0x5266690: block = (v >> 32) & 0xf, offset = (u32)v - 1 (+ 0x21eba10(block) when bit 36 is set), through the asset offset lists (0x21eb3f0). advance 0x21eb810(mask): the position aligned in its block, moved through the block's asset offset list (0xb26b080) when there is one; gated on ZoneLoaderFlag 0xb2711a0.",
+  "globals": {
+    "block_index": "0x103d9468",
+    "stream_pos": "0x103d9410",
+    "block_table": "0x103d9370",
+    "block_cursors": "0x103d9418",
+    "stack_depth": "0x103d9870"
+  },
+  "globals_note": "AssignFastFileMemoryPointers 0x29c86a0 copies ten {base, size} entries into 0x103d9370, sets the block 0x103d9468 to 1, the position 0x103d9410 to block 1's base, the depth 0x103d9870 to 0 and the ten cursors 0x103d9418..0x103d9460 to the bases",
+  "asset_dispatch": {
+    "fn": "0x5270880",
+    "var": "0x16c901e0",
+    "flag": 1,
+    "note": "ParseFastFile 0x29c8bb0: varXAsset (0x16c901e0) = &list[i]; Load_XAsset(1) 0x5270880 (no read: the entry is in the array); it sets varXAssetHeader (0x16c90720) and calls the type switch 0x52708d0 (a `cmp edx, N; jne` chain, 137 cases, 0..143) which calls each Load_<T>Ptr with the same flag"
+  },
+  "stream": {
+    "conditional_pointer_reads": true,
+    "blocks": 10,
+    "block_entry_size": 16,
+    "dead_blocks": [
+      6
+    ],
+    "flag_inverted": true,
+    "marker_inline": "0xfffffffffffffffe",
+    "marker_resident": "0xffffffffffffffff",
+    "marker_other": [
+      "0xfffffffffffffffd"
+    ],
+    "markers_note": "a Ptr loader (physicslibrary's 0x6c17560) streams the asset for -1, -2 and -3; -1 also opens an asset offset frame (0x21ec8c0/0x21ec520), -3 reserves a slot (insert_ptr 0x29c87b0); anything else is a back reference (resolve_deref 0x5266690)",
+    "backref_max_nibble": "0xf",
+    "backref_style": "block32",
+    "byte_strings": true,
+    "load_stream_read_return": "0x29c8d6d",
+    "resident_slot": {
+      "block": 7,
+      "size": 8,
+      "align": 8,
+      "marker": "0xfffffffffffffffd"
+    },
+    "kuser_shared_data": true,
+    "advance_wrappers": true,
+    "advance_wrappers_note": "per-type allocs (sub rsp; mov ecx, mask; call advance 0x21eb810; mov rax, [stream_pos]; ret, e.g. 0x5266630): the emulator runs them, the transcriber reads them as allocs",
+    "extended_semantics": true,
+    "pointer_ifs": true,
+    "pointer_ifs_note": "the Ptr loaders are IF chains on their own field, one arm per marker (iw8's shape: 0x6c17560)",
+    "backref_asset_bit": 36,
+    "backref_asset_note": "resolve 0x5266700: with bit 36 set the offset adds 0x21eba10(block)",
+    "derive_with_empties": true,
+    "array_readers": ["0x6c885b0", "0x6c3d900"],
+    "array_readers_note": "array readers (count in rdx, Load_Stream of count x stride, then each element) whose callers leave no heap pointer in r8: f6c887e0 0x6c88840 (`movsxd rdx, [rax + 8]; call 0x6c885b0`), f6c3e030 0x6c3e111; the recorder's array test misses them and the per-occurrence check looked for one struct at the array's base",
+    "growing_blocks": [
+      7,
+      8,
+      9
+    ],
+    "growing_note": "the emulator's recordings of the 41 sample zones up to 150 MB: reads land in 1 (asset headers and temp data: pop 0x29c88e0 rewinds it; 78 023 reads), 7 (665 223 reads, 261 MB), 8 (215) and 9 (25 reads, 36 MB); 6 memsets"
+  },
+  "inert_base": [],
+  "tables": {
+    "generated": "tables.generated.txt",
+    "hand": "tables.hand.txt",
+    "inert_proven": "inert.proven.txt",
+    "inert_reach": "inert.reach.txt",
+    "blocks": "blocks.txt"
+  },
+  "release": {
+    "identical_zones_min": 0,
+    "reads_ratio_min": 1.0,
+    "occurrences_min": 0
+  },
+  "zone_load": {
+    "style": "iw8",
+    "note": "ParseFastFile 0x29c8bb0: file_read of the 0x20-byte XAssetList into the caller's (var 0x16c901f8); push(7), varScriptStringList (0x16f6dab8) = list, Load_ScriptStringList(1) 0x5ee18f0, list->byte 4 = 1, pop; push(7), the array allocated (0x5266630) and read (count x 16; memset in block 6), the asset loop (0x29c0870/0x29c0880 abort tests), pop",
+    "header_size": "0x0",
+    "asset_list_size": "0x20",
+    "list_block": 7,
+    "var_asset_list": "0x16c901f8",
+    "var_string_list": "0x16f6dab8",
+    "load_string_list": "0x5ee18f0",
+    "init_alignment": "0x21eb4c0",
+    "init_alignment_note": "InitAssetAlignmentInternal 0x21eb4c0: empties the blocks' asset offset lists (0xb26b080, null in the dump)"
+  },
+  "asset_link": {
+    "fn": "0x29bedc0",
+    "sizes": "0x7820340",
+    "stride": "40",
+    "note": "LinkGenericXAsset 0x29bedc0(type, &header): the Ptr loaders store its result in the slot; GetXAssetTypeSize 0x29bc260 reads the u32 at 0x7820340 + 40 x type (xanim 168, xmodel 392, material 128)"
+  },
+  "crt": {}
+}
