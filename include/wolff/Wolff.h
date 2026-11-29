@@ -7,6 +7,7 @@
 #include <wolff/ByteView.h>
 #include <wolff/Context.h>
 #include <wolff/Keys.h>
+#include <wolff/StringTables.h>
 #include <wolff/ZoneBytes.h>
 
 #include <wolff/FastFile.h>
