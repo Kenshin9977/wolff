@@ -43,6 +43,7 @@ add_library(wolff STATIC
     src/ResumeIndex.cpp
     src/Salsa20.cpp
     src/SHA1.cpp
+    src/StringTables.cpp
     src/VCDiff.cpp
     src/WinFileSystem.cpp
     src/WorldWar2.cpp

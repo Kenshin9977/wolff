@@ -76,6 +76,28 @@ wolff::SetDefaultContext({ &Mine, nullptr });        // nullptr: the default Ood
 
 `wolff/Keys.h` exposes the finders directly (`FindKey`, `FindKeyInstall`, `DefaultKeyCacheFile`).
 
+## String tables
+
+The zones of Modern Warfare 2019, Cold War, Vanguard, Modern Warfare III and Black Ops 6 and 7
+keep their texts encrypted, each build with its own cipher. Wolff ships no table for it either:
+`wolff/StringTables.h` fetches the one of the installed build from a separate data repository,
+[Kenshin9977/wolff-string-tables](https://github.com/Kenshin9977/wolff-string-tables).
+
+```cpp
+std::string Table, Error;
+if (wolff::GetStringTable(Ctx, "mwiii", Install / "cod23-cod.exe", Table, Error))
+    ...;   // strings.cipher.txt's format
+```
+
+- **Only the exe's build**: the repository's `manifest.json` lists, per zonekit profile, the exe's
+  size and PE timestamp each table was made for; Wolff takes the entry of the exe it is given and
+  no other (none for that build: false, with an error saying so).
+- **Checked**: the file's SHA-256 against the manifest's before it is used or cached.
+- **Cache**: `%LOCALAPPDATA%\wolff\string_tables\` (`index.json`, then `<profile>\<pe timestamp>.txt`),
+  used while the exe keeps its size and last write time, as `keys.json` is.
+- **Network** and **cache** follow `Ctx.KeySearch`: `Network = false` downloads nothing (a table
+  already cached is still used), `UseCache = false` neither reads nor writes the cache.
+
 ## Oodle
 
 Oodle cannot be redistributed: Wolff loads the games' own `oo2core_*_win64.dll` (6 for Black Ops

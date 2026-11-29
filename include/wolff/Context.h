@@ -107,7 +107,8 @@ namespace wolff
         // Look for the key in the game's files (Black Ops 2's and Call of Duty Online's exe)
         bool FindInGameFiles = true;
         // WWII's key is not in its files: fetched once from Scobalula/s2_ff_killer (a pinned commit,
-        // the bytes checked against their SHA-256). False: no network access, a clear error instead.
+        // the bytes checked against their SHA-256); the string cipher tables too (StringTables.h,
+        // from Kenshin9977/wolff-string-tables). False: no network access, a clear error instead.
         bool Network = true;
         // Keep found keys between runs (keyed by the exe's path, size and last write time)
         bool UseCache = true;

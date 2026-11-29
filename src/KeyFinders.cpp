@@ -462,8 +462,10 @@ namespace
         }
     }
 
+}
+
     // ------------------------------------------------------------------ HTTPS
-    bool HttpsGet(const std::wstring& Url, std::string& Body, std::string& Error)
+    bool HttpsGet(const std::wstring& Url, std::string& Body, std::string& Error, size_t MaxSize)
     {
         URL_COMPONENTS U = {};
         U.dwStructSize = sizeof(U);
@@ -527,15 +529,14 @@ namespace
                 return false;
             }
             Body.resize(Old + Read);
-            if (Body.size() > (1 << 20))
+            if (Body.size() > MaxSize)
             {
-                Error = "the file is far larger than a key";
+                Error = "the file is larger than expected (" + std::to_string(MaxSize) + " bytes at most)";
                 return false;
             }
         }
         return true;
     }
-}
 
 std::string Sha256Hex(const uint8_t* Data, size_t Size)
 {

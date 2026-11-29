@@ -15,6 +15,10 @@ namespace wolff::keyfind
     // SHA-256 of Data as lower-case hex
     std::string Sha256Hex(const uint8_t* Data, size_t Size);
 
+    // The body of an HTTPS GET of Url (WinHTTP, the system's proxy), MaxSize bytes at most; false
+    // with Error on any other status than 200
+    bool HttpsGet(const std::wstring& Url, std::string& Body, std::string& Error, size_t MaxSize = 1 << 20);
+
     // Black Ops 2's 32-byte Salsa20 key out of a t6*.exe (SteamStub 3.1 code section decrypted
     // first): each candidate the code builds before DB_SetKey
     bool T6FromExe(const std::filesystem::path& Exe, std::vector<Bytes>& Candidates, std::string& Error);
