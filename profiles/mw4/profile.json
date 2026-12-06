@@ -1,8 +1,8 @@
 {
   "name": "mw4",
   "title": "Call of Duty: Modern Warfare 4 (MW4, cod26)",
-  "note": "Phase 2 (2026-11-10): tables walk the 317 working-set zones to their end (C++), 311 recorded zones identical to the emulated game; GrayWolf's Games/MW4 exports models, images, sounds, anims (graywolf-tools docs/games/MW4.md). Exe: Cordycep 2.9.4.0's dump of Call of Duty HQ's cod.exe (PE timestamp 0x6add5b92), flattened (file offset == RVA). Cordycep names the title mw7. Install: Steam's Call of Duty HQ, cod26 folder (plain files, no CASC), the container of Black Ops 7 (IWffa100, header version 25).",
-  "image_base": "0x7ff7e5e90000",
+  "note": "Phase 2 (2026-11-10): tables walk the 317 working-set zones to their end (C++), 311 recorded zones identical to the emulated game; GrayWolf's Games/MW4 exports models, images, sounds, anims (graywolf-tools docs/games/MW4.md). Exe: Cordycep's dump of Call of Duty HQ's cod.exe (PE timestamp 0x6b0296ae, Steam build 26884249, the 2026-12-04 update; November's 0x6add5b92 tables are in Wolff's history), flattened (file offset == RVA). Cordycep names the title mw7. Install: Steam's Call of Duty HQ, cod26 folder (plain files, no CASC), the container of Black Ops 7 (IWffa100, header version 25).",
+  "image_base": "0x7ff6f6070000",
   "install_note": "Plain Steam files: cod26\\*.ff with their .fp update patches beside, streamed data in cod26\\*.xsub and Call of Duty HQ\\cod26_shared*.xsub. The working set: every zone not named *_tr, and transient zones sampled per name family. The campaign (sp26, steamapps\\Call of Duty\\Content\\sp26) has its own exe and profile, mw4sp.",
   "ghidra": {
     "project_name": "mw4dump",
@@ -46,14 +46,14 @@
   },
   "args_note": "every loader and primitive takes the load context in rcx: file_read(ctx, dst, n), Load_Stream(ctx, bool atStreamStart, dst, n), Load_String(ctx, char **), the context's push(ctx, block) and alloc(ctx, align)",
   "rva": {
-    "file_read": "0x21ae8a0",
-    "load_stream": "0x23c6390",
-    "load_string": "0x23c72f0",
-    "alloc": "0x21e3d80",
-    "push": "0x21e3e30",
-    "pop": "0x21e3e40"
+    "file_read": "0x2203360",
+    "load_stream": "0x241e780",
+    "load_string": "0x241f6e0",
+    "alloc": "0x22370b0",
+    "push": "0x2237160",
+    "pop": "0x2237170"
   },
-  "rva_note": "DB_ReadXFile(ctx, dst, n); Load_Stream(ctx, atStreamStart, dst, n): reads unless block 11 (memset), the position ctx+0x108 advanced; Load_String(ctx, char **) a byte at a time; alloc/push/pop are the context's methods (vtable 0xc233ac0 +8/+0x10/+0x18). Found from Cordycep 2.9.4.0's CoDMW7Handler.toml patterns and the call graph (C:\\tmp\\mw4\\research\\primitives.md); the exe is a clang build",
+  "rva_note": "DB_ReadXFile(ctx, dst, n); Load_Stream(ctx, atStreamStart, dst, n): reads unless block 11 (memset), the position ctx+0x108 advanced; Load_String(ctx, char **) a byte at a time; alloc/push/pop are the context's methods (vtable 0xc4d0df0 +8/+0x10/+0x18). Found from Cordycep 2.9.4.0's CoDMW7Handler.toml patterns and the call graph (C:\\tmp\\mw4\\research\\primitives.md); the exe is a clang build",
   "stream": {
     "blocks": 16,
     "block_entry_size": 16,
@@ -65,55 +65,55 @@
     "markers_note": "draft: phase 2 settles the markers (a pointer & 0x7fffffffffffffff equal to 0x7fffffffffffffff inline, 0x3fffffffffffffff a name-only reference; the asset list's slots -1 or 0x7000000000000000)",
     "backref_max_nibble": "0xf",
     "byte_strings": true,
-    "load_stream_read_return": "0x23c63de",
+    "load_stream_read_return": "0x241e7ce",
     "stream_objects": [
-      "0xd887d60",
-      "0xd887d68"
+      "0xdb6ec90",
+      "0xdb6ec98"
     ],
-    "stream_objects_note": "loadStreamObj (0xd887d60, the callable at +8): the readers' own read, empty in the dump; DB_InitLoadStreams installs {functor vtable 0xc238f98, Load_Stream}",
+    "stream_objects_note": "loadStreamObj (0xdb6ec90, the callable at +8): the readers' own read, empty in the dump; DB_InitLoadStreams installs {functor vtable 0xc4d6318, Load_Stream}",
     "machinery": [
-      "0x1c19780",
-      "0x21e6500",
-      "0x219ea90",
-      "0x2119bd0",
-      "0x23c7420",
-      "0x23c7450",
-      "0x23c7460",
-      "0x23c7470",
-      "0x1da4520"
+      "0x1c65e80",
+      "0x22396d0",
+      "0x21effc0",
+      "0x216a030",
+      "0x241f810",
+      "0x241f840",
+      "0x241f850",
+      "0x241f860",
+      "0x1df2b20"
     ],
-    "machinery_note": "the function object assignment 0x1c19780 and the stream state init 0x21e6500 DB_InitLoadStreams (0x23c7220) calls; Load_AssetType 0x219ea90; Load_AssetHeader 0x2119bd0 (five jump tables and a range tree, its targets in types.json's loaders); the Load_Stream functor class (vtable 0xc238f98: invoke, copy, move, destroy); DB_RewindEnd 0x1da4520 (DB_RegisterStreamOffset inlined in it)",
+    "machinery_note": "the function object assignment 0x1c65e80 and the stream state init 0x22396d0 DB_InitLoadStreams (0x241f610) calls; Load_AssetType 0x21effc0; Load_AssetHeader 0x216a030 (five jump tables and a range tree, its targets in types.json's loaders); the Load_Stream functor class (vtable 0xc4d6318: invoke, copy, move, destroy); DB_RewindEnd 0x1df2b20 (DB_RegisterStreamOffset inlined in it)",
     "null_page": true,
     "null_page_note": "engine lookups the dump leaves empty return null and the loader reads through it (MWIII AllocateUniqueString 0x3d41bd0 skipped; BO7 Load_CustomScriptString 0x3ad7730 falls back to address 8 when the script string map has no entry): a zero page reads as an empty result",
     "reader_args": true,
     "load_stream_result": true,
     "read_calls": {
-      "0x23c7550": "4"
+      "0x241f940": "4"
     },
     "stream_object_values": {
-      "0xd887d60": "0xc238f98"
+      "0xdb6ec90": "0xc4d6318"
     },
     "pure_loops": true,
     "clang_shapes": true,
-    "stack_cookie": "0xd0caf80",
+    "stack_cookie": "0xd3aa3c0",
     "global_values": {
-      "0xdc62150": "0",
-      "0xefae745": "0"
+      "0xdf45fd0": "0",
+      "0xf271935": "0"
     },
-    "global_values_note": "aipaths' node reader 0x21252b0 reads 4 more bytes when u32 0xdc62150 != 2 and u8 0xefae745 == 0: both 0 in the dump, which the emulated game reads too",
-    "clang_shapes_note": "the exe is a clang build: the stack cookie compared inline at a reader's end, an array reader (ctx, flag, count r8, T *r9) testing Load_Stream's result and its count together (0x1c58830)",
-    "pure_loops_note": "the Ptr functions' name-only arm hashes the name it has just read inline (FNV-1a, lower case, slashes folded: keyvaluepairs 0x2064980), a loop of two back edges the transcriber cannot structure; it reads nothing",
+    "global_values_note": "aipaths' node reader 0x2175700 reads 4 more bytes when u32 0xdf45fd0 != 2 and u8 0xf271935 == 0: both 0 in the dump, which the emulated game reads too",
+    "clang_shapes_note": "the exe is a clang build: the stack cookie compared inline at a reader's end, an array reader (ctx, flag, count r8, T *r9) testing Load_Stream's result and its count together (0x1ca5600)",
+    "pure_loops_note": "the Ptr functions' name-only arm hashes the name it has just read inline (FNV-1a, lower case, slashes folded: keyvaluepairs 0x20b3ff0), a loop of two back edges the transcriber cannot structure; it reads nothing",
     "read_call_answers": {
-      "0x23c7550": "0"
+      "0x241f940": "0"
     },
-    "read_call_answers_note": "Load_CustomScriptString 0x23c7550 looks the 4 bytes up in the zone's script string map (zone+0x18e88, filled at run time, empty here) and raises a fatal error (0x9e82d50, then int3 at 0x23c7614) when they are not there: the emulator reads the 4 bytes and leaves 0 in the slot (map_spawn_points, its first user)",
+    "read_call_answers_note": "Load_CustomScriptString 0x241f940 looks the 4 bytes up in the zone's script string map (zone+0x18e88, filled at run time, empty here) and raises a fatal error (0xa0c5310, then int3 at 0x241fa04) when they are not there: the emulator reads the 4 bytes and leaves 0 in the slot (map_spawn_points, its first user)",
     "rewind_prepare": {
-      "fn": "0x1da40b0",
+      "fn": "0x1df26b0",
       "result": "0x28",
       "mask": "0x9000000000000000",
-      "set_data": "0x1da4500",
+      "set_data": "0x1df2b00",
       "lookup": {
-        "fn": "0x21e5ee0",
+        "fn": "0x22390a0",
         "outs": {
           "s1": [8, 0],
           "s2": [1, 1],
@@ -122,16 +122,16 @@
         "note": "LookupRewindCache(key, u16 [ctx+0xc38], bool mode==0, u32 [ctx+0xc28], [ctx+0xc30], u64 *data, bool *resident, bool *counted): the global cache of data other zones loaded (empty in the dump). Found with resident set, DB_RewindPrepare takes its skip arm: R+0x28 = 0, DB_SkipXFile of the descriptor's skip size, *p = the cached data. A descriptor with skip size 0 (transient zones' xmodelsurfs) has nothing in the file"
       }
     },
-    "rewind_prepare_note": "DB_RewindPrepare 0x1da40b0, BO7's arms (bit 63 descriptor, bit 60 data, else the rewind key & 0x0fff..., looked up inline in zone+0x18e80); DB_RewindSetData 0x1da4500",
+    "rewind_prepare_note": "DB_RewindPrepare 0x1df26b0, BO7's arms (bit 63 descriptor, bit 60 data, else the rewind key & 0x0fff..., looked up inline in zone+0x18e80); DB_RewindSetData 0x1df2b00",
     "pointer_ifs": true,
     "rewind_links": true,
-    "rewind_links_note": "a DB_RewindPrepare pointer linked layout or not (both walkers): bit 63 past its descriptor, bit 60 here, its key filed unless bit 61; another value the data filed under that key earlier in the zone. equipmentsfx 0x2030eb0 sizes three arrays by u32 0x60 of the struct its 0x1b8 names, a rewind key in global_shared_mp",
+    "rewind_links_note": "a DB_RewindPrepare pointer linked layout or not (both walkers): bit 63 past its descriptor, bit 60 here, its key filed unless bit 61; another value the data filed under that key earlier in the zone. equipmentsfx 0x20802b0 sizes three arrays by u32 0x60 of the struct its 0x1b8 names, a rewind key in global_shared_mp",
     "pointer_ifs_note": "the C++ walker links each pointer of its IF chain: one DB_RewindPrepare decides by its top bits (bit 63 past the 8-byte descriptor, bit 60 here, else the rewind table's key, the low 60 bits, of an earlier load; ZoneTableWalker PointerIf kind 3), an asset slot inline (0x7fff...) or by the asset's 63-bit hash (kind 4)",
-    "read_calls_note": "Load_CustomScriptString(ctx, u32 *) 0x23c7550: 4 bytes read, looked up in the zone's script string map"
+    "read_calls_note": "Load_CustomScriptString(ctx, u32 *) 0x241f940: 4 bytes read, looked up in the zone's script string map"
   },
   "load_state": {
     "size": "0xc40",
-    "vtable": "0xc233ac0",
+    "vtable": "0xc4d0df0",
     "slots": {
       "alloc": "0x8",
       "push": "0x10",
@@ -143,17 +143,17 @@
       "stream_pos": "0x108",
       "block_index": "0x190"
     },
-    "note": "DBLoadCtx (0xc40), vtable 0xc233ac0; the stream state at 8 (position +0x108, block +0x190), BO7's offsets"
+    "note": "DBLoadCtx (0xc40), vtable 0xc4d0df0; the stream state at 8 (position +0x108, block +0x190), BO7's offsets"
   },
   "stream_init_call": {
-    "fn": "0x23c7220",
+    "fn": "0x241f610",
     "args": [
       "state",
       "zone"
     ],
     "memory_at": "0x78",
     "table_at": "0x18d78",
-    "note": "DB_InitLoadStreams(ctx, zone) 0x23c7220: the stream state over the zone memory's 16 blocks (0x21e6500), the Load_Stream functor installed in loadStreamObj; the zone memory's fields are BO7's + 0x60",
+    "note": "DB_InitLoadStreams(ctx, zone) 0x241f610: the stream state over the zone memory's 16 blocks (0x22396d0), the Load_Stream functor installed in loadStreamObj; the zone memory's fields are BO7's + 0x60",
     "memory_objects": [
       {
         "at": "0x18e80",
@@ -188,11 +188,11 @@
     ]
   },
   "asset_type_map": {
-    "fn": "0xb16c230",
+    "fn": "0xb3f7150",
     "note": "GetMappedType: FNV-1a 32 of the type name -> pool id"
   },
   "asset_dispatch": {
-    "fn": "0x211b990",
+    "fn": "0x216bde0",
     "args": [
       "state",
       "flag",
@@ -200,33 +200,33 @@
     ],
     "flag": 0,
     "always_run": true,
-    "note": "Load_Asset(ctx, 0, &entry) 0x211b990: Load_Stream of the 16-byte entry, Load_AssetType, Load_AssetHeader 0x2119bd0"
+    "note": "Load_Asset(ctx, 0, &entry) 0x216bde0: Load_Stream of the 16-byte entry, Load_AssetType, Load_AssetHeader 0x216a030"
   },
   "zone_load": {
     "asset_list_size": "0x30",
     "list_block": 15,
-    "load_string_list": "0x1d09050",
-    "load_unk_list": "0x1d94490",
-    "note": "the XFile loader 0x23c6c70: file_read of the 0x30 list, push(15), DB_LoadStringList, DB_LoadUnkList, pop, push(15), the array alloc(7), Load_Asset per entry (BO7's layout)",
+    "load_string_list": "0x1d56e10",
+    "load_unk_list": "0x1de2a80",
+    "note": "the XFile loader 0x241f060: file_read of the 0x30 list, push(15), DB_LoadStringList, DB_LoadUnkList, pop, push(15), the array alloc(7), Load_Asset per entry (BO7's layout)",
     "strings_inline_bit": "61"
   },
   "crt": {
-    "0xc190180": "memset"
+    "0xc42ba50": "memset"
   },
   "lookup_calls": {
-    "0x219a3b0": {
-      "table": "0xc22cc89",
+    "0x21eb950": {
+      "table": "0xc4c9c79",
       "stride": "48",
       "width": 1
     }
   },
-  "lookup_calls_note": "0x219a3b0(type): poolInfo's byte 0x29 of the type (0xc22cc60, 48-byte records), through a singleton",
+  "lookup_calls_note": "0x21eb950(type): poolInfo's byte 0x29 of the type (0xc4c9c50, 48-byte records), through a singleton",
   "hand_shapes": {
-    "0x20a0070": "0x20",
-    "0x1feffc0": "0x34",
-    "0x200f300": "0x58"
+    "0x20f00d0": "0x20",
+    "0x203ee30": "0x34",
+    "0x205d9a0": "0x58"
   },
-  "hand_shapes_note": "0x20a0070 (scriptbundle, objectivedata): refused (a rotated loop), its hand table in tables.hand.txt reads its own 0x20 struct",
+  "hand_shapes_note": "0x20f00d0 (scriptbundle, objectivedata): refused (a rotated loop), its hand table in tables.hand.txt reads its own 0x20 struct",
   "transcriber_budget": 200000,
   "transcriber_budget_note": "a reader whose symbolic run passes 200 000 instructions is refused (the table generation once took over 10 minutes on a handful of them)"
 }
