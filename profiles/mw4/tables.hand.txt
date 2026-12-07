@@ -64,6 +64,9 @@ READ|8
 # the count u32 at 0x4c above it), Black Ops 7's f389f050: the counts (u32@%0x4c of them) at 0,
 # then the slots at 8, each read with the count 0x1d93200 finds: the u16 at (slot - slots) / 8 in
 # the counts. Each pointer through DB_RewindPrepare, the skip-0 test as the generated tables have it.
+# Each slot is the game's call of 0x1d93200 (flag 0, in place): its own table, so the per-occurrence
+# check finds its occurrences where the game made them (an inline read in f1d92570_e1 was "not
+# entered by its parent's table").
 ### f1d92570
 SELF|0x10
 IF|u64@0x0 != 0
@@ -91,6 +94,10 @@ ENDIF
 ENDIF
 
 ### f1d92570_e1
+SELF|0x8
+AT|0x0|f1d93200
+
+### f1d93200
 SELF|0x8
 IF|u64@0x0 != 0
 SUM|rwc|u8|0|0
