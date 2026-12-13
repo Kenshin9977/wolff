@@ -510,26 +510,63 @@ namespace
 {
     // A build's partial file: each zone read so far, in the order they finished, so a build that
     // stopped (killed, cancelled) resumes where it was. "zone <n> <size> <name>", its asset and
-    // part lines, then "end"; a record without its end is read again.
+    // part lines, then "end <FNV-1a of the record's bytes before it, 16 hex>"; a record is taken
+    // back only whole: every line with the fields its kind has, the sum right. Anything else (a
+    // record cut by a stop, one written over by another writer, one of before the sum: "end"
+    // alone) is read again.
     const std::string PartialMagic = "greyhound-zone-index-partial ";
 
     void WriteEntry(std::ofstream& Out, const TypeList& Types, size_t Z, const std::string& Name, const IndexedZone& E)
     {
-        Out << "zone\t" << Z << "\t" << E.Size << "\t" << Name << "\n";
+        std::string R = "zone\t" + std::to_string(Z) + "\t" + std::to_string(E.Size) + "\t" + Name + "\n";
         for (size_t I = 0; I < E.Defined.size(); I++)
         {
             const AssetWeight W = I < E.Weights.size() ? E.Weights[I] : AssetWeight();
             const uint32_t T = E.Defined[I].Type;
-            Out << (T < Types.size() ? Types[T] : std::string("?")) << "\t" << W.Bytes << "\t" << W.A << "\t" << W.B << "\t" << W.C << "\t"
-                << E.Defined[I].Name << "\n";
+            R += (T < Types.size() ? Types[T] : std::string("?")) + "\t" + std::to_string(W.Bytes) + "\t" + std::to_string(W.A) + "\t" +
+                 std::to_string(W.B) + "\t" + std::to_string(W.C) + "\t" + E.Defined[I].Name + "\n";
         }
-        for (const auto& [Type, Hash] : E.Parts) Out << "part\t" << Type << "\t" << std::hex << Hash << std::dec << "\n";
-        Out << "end\n";
+        char Hash[17];
+        for (const auto& [Type, H] : E.Parts)
+        {
+            snprintf(Hash, sizeof(Hash), "%llx", (unsigned long long)H);
+            R += "part\t" + Type + "\t" + Hash + "\n";
+        }
+        R += "end\t" + Hex16(Fnv1a(R)) + "\n";
+        Out.write(R.data(), (std::streamsize)R.size());
         Out.flush();
     }
 
-    // The complete records of a partial file with this key, then the file rewritten with them only
-    // (a torn last record dropped) and left open to append to
+    // a line's tab-separated fields, at most Max + 1 (more than Max: not a line of that kind)
+    size_t Fields(std::string_view Line, std::string_view* Out, size_t Max)
+    {
+        size_t N = 0;
+        for (size_t From = 0;; N++)
+        {
+            const size_t Tab = Line.find('\t', From);
+            if (N == Max) return Max + 1;
+            Out[N] = Line.substr(From, Tab == std::string_view::npos ? std::string_view::npos : Tab - From);
+            if (Tab == std::string_view::npos) return N + 1;
+            From = Tab + 1;
+        }
+    }
+
+    // a whole number written by WriteEntry: digits only (base 10 or 16), at least one, it fits
+    bool Number(std::string_view S, int Base, uint64_t& V)
+    {
+        if (S.empty() || S.size() > (Base == 16 ? 16u : 20u)) return false;
+        V = 0;
+        for (const char C : S)
+        {
+            const int D = C >= '0' && C <= '9' ? C - '0' : Base == 16 && C >= 'a' && C <= 'f' ? C - 'a' + 10 : -1;
+            if (D < 0 || (Base == 10 && V > (UINT64_MAX - (uint64_t)D) / 10)) return false;
+            V = V * (uint64_t)Base + (uint64_t)D;
+        }
+        return true;
+    }
+
+    // The whole records of a partial file with this key, then the file rewritten with them only
+    // (a torn or broken record dropped) and left open to append to
     void ResumePartial(const IndexBuild& B, std::vector<IndexedZone>& Read, std::ofstream& Out)
     {
         const std::vector<std::string>& Names = B.Zones;
@@ -538,57 +575,59 @@ namespace
             std::string Line;
             if (In && std::getline(In, Line) && Line == PartialMagic + std::to_string(B.Format) && std::getline(In, Line) && Line == "key " + B.Key)
             {
-                size_t Z = SIZE_MAX;
+                size_t Z = SIZE_MAX;   // the record being read (SIZE_MAX: none, or one dropped: up to the next "zone" line)
                 IndexedZone E;
+                std::string Bytes;     // its bytes so far, for the sum on its "end" line
+                std::string_view F[7];
                 while (std::getline(In, Line))
                 {
-                    const size_t Tab = Line.find('\t');
-                    if (Line == "end")
+                    const size_t N = Fields(Line, F, 6);
+                    if (N == 4 && F[0] == "zone")
                     {
-                        if (Z < Read.size())
+                        // zone <n> <size> <name>: a record begins (one not ended before it dropped)
+                        uint64_t At = 0, Size = 0;
+                        E = IndexedZone();
+                        Bytes.clear();
+                        Z = Number(F[1], 10, At) && Number(F[2], 10, Size) && At < Names.size() && F[3] == Names[At] ? (size_t)At : SIZE_MAX;
+                        E.Size = Size;
+                    }
+                    else if (Z == SIZE_MAX) continue;
+                    else if (N == 2 && F[0] == "end")
+                    {
+                        uint64_t Sum = 0;
+                        if (Z < Read.size() && Number(F[1], 16, Sum) && F[1].size() == 16 && Sum == Fnv1a(Bytes))
                         {
                             E.Done = true;
                             Read[Z] = std::move(E);
                         }
                         Z = SIZE_MAX;
                         E = IndexedZone();
+                        continue;
                     }
-                    else if (Tab == std::string::npos) Z = SIZE_MAX;
-                    else if (Line.compare(0, Tab, "zone") == 0)
+                    else if (N == 3 && F[0] == "part")
                     {
-                        E = IndexedZone();
-                        const size_t Tab2 = Line.find('\t', Tab + 1), Tab3 = Tab2 == std::string::npos ? Tab2 : Line.find('\t', Tab2 + 1);
-                        Z = Tab3 == std::string::npos ? SIZE_MAX : std::strtoull(Line.c_str() + Tab + 1, nullptr, 10);
-                        if (Z < Names.size() && Line.substr(Tab3 + 1) == Names[Z]) E.Size = std::strtoull(Line.c_str() + Tab2 + 1, nullptr, 10);
-                        else Z = SIZE_MAX;
+                        uint64_t Hash = 0;
+                        if (F[1].empty() || !Number(F[2], 16, Hash)) Z = SIZE_MAX;
+                        else E.Parts.emplace_back(std::string(F[1]), Hash);
                     }
-                    else if (Z == SIZE_MAX) continue;
-                    else if (Line.compare(0, Tab, "part") == 0)
-                    {
-                        const size_t Tab2 = Line.find('\t', Tab + 1);
-                        if (Tab2 == std::string::npos) Z = SIZE_MAX;
-                        else E.Parts.emplace_back(Line.substr(Tab + 1, Tab2 - Tab - 1), std::strtoull(Line.c_str() + Tab2 + 1, nullptr, 16));
-                    }
-                    else if (const uint32_t Type = TypeIdOf(B.Types, std::string_view(Line).substr(0, Tab)); Type != UINT32_MAX)
+                    else if (const uint32_t Type = N == 6 ? TypeIdOf(B.Types, F[0]) : UINT32_MAX; Type != UINT32_MAX)
                     {
                         // <type> <bytes> <a> <b> <c> <name>
-                        size_t From = Tab + 1;
-                        uint64_t Fields[4] = {};
+                        uint64_t W[4] = {};
                         bool Whole = true;
-                        for (uint64_t& F : Fields)
+                        for (size_t K = 0; K < 4; K++) Whole = Whole && Number(F[1 + K], 10, W[K]) && (K == 0 || W[K] <= UINT32_MAX);
+                        if (!Whole)
                         {
-                            const size_t Next = Line.find('\t', From);
-                            if (Next == std::string::npos) { Whole = false; break; }
-                            F = std::strtoull(Line.c_str() + From, nullptr, 10);
-                            From = Next + 1;
+                            Z = SIZE_MAX;
+                            continue;
                         }
-                        if (!Whole) { Z = SIZE_MAX; continue; }
-                        std::string Name = Line.substr(From);
+                        std::string Name(F[5]);
                         if (!InstallIndex::TextName(Name)) Name = InstallIndex::FallbackName(B.Types[Type], Name);
                         E.Defined.push_back({ Type, std::move(Name) });
-                        E.Weights.push_back({ Fields[0], (uint32_t)Fields[1], (uint32_t)Fields[2], (uint32_t)Fields[3] });
+                        E.Weights.push_back({ W[0], (uint32_t)W[1], (uint32_t)W[2], (uint32_t)W[3] });
                     }
-                    else Z = SIZE_MAX;
+                    else Z = SIZE_MAX;   // a line no record holds: the record dropped
+                    if (Z != SIZE_MAX) Bytes.append(Line).push_back('\n');
                 }
             }
         }
@@ -714,5 +753,40 @@ void AddZones(InstallIndex& Index, std::vector<IndexedZone>& Read, std::vector<s
             for (auto& N : Read[Z].Renamed) Renamed->push_back(std::move(N));
         for (const auto& P : Read[Z].Parts) Index.AddPart(Z, P.first, P.second);
     }
+}
+
+bool IndexLock::Acquire(const fs::path& File, const std::atomic<bool>* Cancel, const std::function<void()>& Waiting)
+{
+    Release();
+    std::error_code Ec;
+    fs::create_directories(File.parent_path(), Ec);
+    bool Told = false;
+    for (int Failed = 0;;)
+    {
+        // no sharing: a second open (another process, or this one) fails while this handle is open
+        const HANDLE H = CreateFileW(File.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (H != INVALID_HANDLE_VALUE)
+        {
+            Handle = H;
+            return true;
+        }
+        const DWORD Why = GetLastError();
+        if (Cancel != nullptr && Cancel->load()) return false;
+        if (Why == ERROR_SHARING_VIOLATION)
+        {
+            // held: waited for as long as it takes (a build ends, or its process does)
+            if (!Told && Waiting) Waiting();
+            Told = true;
+        }
+        else if (++Failed >= 20)
+            return true;   // (an access denied that lasts: not a lock, a folder that cannot be written)
+        std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    }
+}
+
+void IndexLock::Release()
+{
+    if (Handle != nullptr) CloseHandle((HANDLE)Handle);
+    Handle = nullptr;
 }
 }

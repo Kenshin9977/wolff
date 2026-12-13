@@ -137,7 +137,10 @@ Each sits in a folder you give (Wolff picks none) and is keyed so a stale one is
 - **Install index** (`wolff/InstallIndex.h`, `.gwi`, read in place): which zones of an install
   define each asset, and hold each part (a type and a hash). It answers which zone to open for a
   dependency. `BuildZones` builds it with a pool of workers over your own zone reader, and resumes from
-  its partial file when stopped.
+  its partial file when stopped (a record taken back only whole: well-formed lines and the sum on
+  its `end` line). Hold an `IndexLock` on a file beside the index while you build it (resume, build,
+  `SaveMapped`, partial file removed): two processes building the same index otherwise write one
+  partial file through two streams; a process that waited finds the index made and reads it.
 
 An asset is named by type and name. The types are a `TypeList` (an id is a place in the list),
 by default the profile's `TypeNames`. The files store only the ids, so you read a file with the list

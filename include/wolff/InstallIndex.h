@@ -57,7 +57,8 @@ namespace wolff
         // The file read in place when its key is Key (any key when Key is empty); false when it is
         // missing, another format or another key
         bool LoadMapped(const std::filesystem::path& Path, const std::string& Key);
-        // what is in memory written (replacing the file once whole)
+        // what is in memory written (replacing the file once whole, through the fixed "<Path>.tmp":
+        // the caller makes one writer at a time, IndexLock)
         bool SaveMapped(const std::filesystem::path& Path, const std::string& Key) const;
         // the text index of before (.idx: "greyhound-zone-index <Format>", "key <key>", a "zone" line
         // per zone, a "<type>\t<name>" line per asset, a "part\t<type>\t<hash>" line per part),
@@ -149,7 +150,34 @@ namespace wolff
     // Every zone not read yet (Read[z].Done false) read by a pool of workers, admitted in zone order
     // within the budget; the partial file written as zones finish, so a build that stopped resumes
     // where it was. False when cancelled; an exception a worker threw is thrown again.
+    // One writer per partial file: the caller holds an IndexLock on it for the whole build (resume,
+    // build, the index saved, the partial file removed). A record is taken back only whole: its
+    // lines well-formed, its "end" line carrying the FNV-1a of the record's bytes.
     bool BuildZones(const IndexBuild& Build, std::vector<IndexedZone>& Read);
+
+    // One builder of an index at a time, across processes (and threads): an exclusive handle on a
+    // lock file (no sharing; the file itself, empty, may stay: holding the handle is the lock).
+    // The system closes the handle when its process ends, killed included, so a lock is never
+    // left stale. Let go when destroyed or by Release.
+    class IndexLock
+    {
+    public:
+        IndexLock() = default;
+        ~IndexLock() { Release(); }
+        IndexLock(const IndexLock&) = delete;
+        IndexLock& operator=(const IndexLock&) = delete;
+
+        // Held once no other holds File, waited for (Waiting called once when another holds it).
+        // Cancelled: false (not held). A file that cannot be opened for another reason (a folder
+        // that cannot be written) gives true unheld after a few tries: the build goes on unlocked,
+        // as before the lock, rather than not at all (Held() tells).
+        bool Acquire(const std::filesystem::path& File, const std::atomic<bool>* Cancel, const std::function<void()>& Waiting = {});
+        bool Held() const { return Handle != nullptr; }
+        void Release();
+
+    private:
+        void* Handle = nullptr;
+    };
     // What BuildZones read added to Index in zone order (its zones set first): the index a serial
     // build gives. Renamed: each zone's renamed names
     void AddZones(InstallIndex& Index, std::vector<IndexedZone>& Read, std::vector<std::string>* Renamed = nullptr);
