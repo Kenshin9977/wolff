@@ -1,0 +1,68 @@
+{
+  "name": "h2",
+  "title": "Call of Duty: Modern Warfare 2 Campaign Remastered (H2)",
+  "note": "Modern Warfare 2 Campaign Remastered (H2, MWR's engine): no exe dump (its .text is encrypted), so no address. Its tables are MWR's (h1) translated onto h2-mod's struct layouts (src/client/game/assets.hpp), with lines read from the zones' bytes where neither says; each such line is marked in tables.hand.txt. 435 of the 437 zones walk to their last byte (oilrig needs a layout, dcburning stops in a turret weapon); no blocks.txt: no recording to derive it from (graywolf-tools/docs/games/H2.md).",
+  "image_base": "0x0",
+  "ghidra": {
+    "project_name": "",
+    "epilogue_tags": [],
+    "epilogue_tags_note": "no exe dump"
+  },
+  "zone_format": "s1",
+  "transcriber": "asm",
+  "max_zone_mb": 4096,
+  "rva": {},
+  "rva_note": "none: no exe dump",
+  "globals": {},
+  "stream": {
+    "conditional_pointer_reads": true,
+    "blocks": 7,
+    "block_entry_size": 16,
+    "dead_blocks": [
+      2
+    ],
+    "marker_inline": "0xfdfdfdffffffffff",
+    "marker_resident": "0xfdfdfdfffffffffe",
+    "backref_max_nibble": "0x6",
+    "byte_strings": true,
+    "growing_blocks": [
+      3
+    ],
+    "pointer_ifs": true,
+    "pointer_ifs_note": "the string loaders (25 tables, f384680 the asset names) test their field as an IF chain (`!= 0`, then the inline marker): a back reference is the `!= 0` arm with no marker, which the walk records only with this (233,023 on the sample, every one placed by the layout)",
+    "resident_slot": {
+      "block": 3,
+      "size": 8,
+      "align": 8
+    },
+    "backref_style": "iw6",
+    "align_choice": "min",
+    "null_page": true
+  },
+  "inert_base": [],
+  "tables": {
+    "generated": "tables.generated.txt",
+    "hand": "tables.hand.txt",
+    "inert_proven": "inert.proven.txt",
+    "inert_reach": "inert.reach.txt",
+    "blocks": "blocks.txt"
+  },
+  "release": {
+    "identical_zones_min": 0,
+    "reads_ratio_min": 0.0,
+    "occurrences_min": 0,
+    "note": "no exe: checked by walking every zone of the install (435/437 to their last byte)"
+  },
+  "zone_load": {
+    "note": "MWR's zone load (the h1 profile's), the same header and lists in every H2 zone",
+    "style": "iw6",
+    "header_size": "0x48",
+    "asset_list_size": "0x28",
+    "list_block": 3
+  },
+  "crt": {},
+  "export": {
+    "both_marker_assets": true,
+    "both_marker_assets_note": "a SUB* row (a pointer taking the resident marker too, which only an asset loader inserts) is an asset pointer: every one of the 75 readers holding one resolves its back reference with resolve_deref (0x39f2a0)"
+  }
+}

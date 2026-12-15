@@ -111,6 +111,10 @@ namespace wolff
             // the Sledgehammer container (version 0x42)
             { "H1",  "Modern Warfare Remastered", "h1_mp64_ship.exe", "S1ffu100", 0x42 },
             { "H1",  "Modern Warfare Remastered", "h1_mp64_ship.exe", "S1ff0100", 0x42 },
+            // Modern Warfare 2 Campaign Remastered: MWR's container (LZ4 blocks, no key) and zone
+            // header, version 0x82 (Battle.net build 1.1.3.1279292, in its CASC storage: 404 of its
+            // 437 .ff read, all S1ffu100; no signed one seen)
+            { "H2",  "Modern Warfare 2 Campaign Remastered", "MW2CR.exe", "S1ffu100", 0x82 },
             { "IW3", "Call of Duty 4: Modern Warfare", "iw3mp.exe", "IWffu100", 5 },
             // Ghosts ships each zone in one of two magics
             { "IW6", "Ghosts",               "iw6sp64_ship.exe",    "IWffu100", 565 },
