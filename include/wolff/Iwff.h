@@ -6,7 +6,7 @@
 // a header, optional typed sections, then a stream of Oodle blocks with hash blocks spliced in,
 // and the .fp update patch ("IWffd100", VCDIFF over the whole base zone) applied when it sits
 // beside the .ff. Each header version's constants are one Layout (Modern Warfare 2019's and Vanguard's
-// version 11, Modern Warfare III's 24, Black Ops 6 and 7's 25: Iwff.cpp's RegisterBuiltins); the
+// version 11, Modern Warfare II's 23, Modern Warfare III's 24, Black Ops 6 and 7's 25: Iwff.cpp's RegisterBuiltins); the
 // decoding is one. Layouts sharing a header version are told apart by MagicAtHeaderEnd.
 
 #include <cstddef>
@@ -52,7 +52,7 @@ namespace wolff::Iwff
     // the same HeaderSize).
     void Register(const Layout& L);
 
-    // The built-in layouts (versions 11 twice, 24, 25), registered (FastFile.h's RegisterBuiltins calls it)
+    // The built-in layouts (versions 11 twice, 23, 24, 25), registered (FastFile.h's RegisterBuiltins calls it)
     void RegisterBuiltins();
 
     // The header size of the layout reading this "IWffa100" file (its first bytes, at least the

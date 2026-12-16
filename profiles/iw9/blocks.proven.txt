@@ -1,0 +1,9 @@
+# Not from the machine code: from the recording. A weapon's three empty LIST+ (count 0 at 0x390, 0x3a0,
+# 0x3b0, the pointer -2) after weapon|70's 4 bytes leave block 15's cursor 8-aligned in every zone
+# where the next read shows it (the 12 gaps derive could not explain: ingame_base_mp, ingame_mp,
+# ingame, global_cp, global_stream_mp); weapon|84 (512 when it reads) votes no 476 times, so the
+# alignment is taken as weapon|82's (82 and 83 never read, no block of their own). 83 is as likely.
+weapon|82|15|8
+# libshader's shader list (ARRAY of 8-byte entries, u32 count 0x40) aligns 8, empty too: code_post_gfx's
+# 4 libshaders, the only ones of the install, made derive overfit 16 and empties miss it (under 5 votes).
+libshader|7|15|8

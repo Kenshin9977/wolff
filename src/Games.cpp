@@ -126,6 +126,7 @@ namespace wolff
             // Warfare 2019 answers the rest (no claim)
             { "S4", "Vanguard", "Vanguard.exe", "IWffa100", 11, nullptr, VanguardHeader, "s4" },
             { "IW8", "Modern Warfare (2019)", "ModernWarfare.exe", "IWffa100", 11 },
+            { "IW9", "Modern Warfare II (2022)", "cod22-cod.exe", "IWffa100", 23 },
             { "MWIII", "Modern Warfare III (2023)", "cod23-cod.exe", "IWffa100", 24 },
             // WWII names its version; Advanced Warfare (version 0x72e) is the magic-only match for the
             // rest, signed zones included

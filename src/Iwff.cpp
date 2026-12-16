@@ -1,4 +1,4 @@
-// The "IWffa100" container shared by Modern Warfare 2019, Vanguard, Modern Warfare III, Black Ops 6
+// The "IWffa100" container shared by Modern Warfare 2019, Vanguard, Modern Warfare II, Modern Warfare III, Black Ops 6
 // and Black Ops 7 (Iwff.h): one decoder, each header version's constants one Layout.
 
 #include <wolff/FastFile.h>
@@ -446,6 +446,20 @@ namespace Iwff
             L.AuthBeforeStream = 0x8000;
             L.HashEveryBytes = 0x800000;
             L.Title = "Vanguard blocks";
+            Register(L);
+        }
+        // Modern Warfare II (2022), header version 23: a 0xd8-byte header (zone size u64 at 0x30), no
+        // sections: "\x02IWC" right after it, its 0x8000-byte "IWffs100" chunk, then Modern Warfare
+        // III's blocks (a 0x4000-byte hash block before every 0x200th). Its .fp: the 0x38-byte patch
+        // header, the base and the patched 0xd8-byte headers, then the same stream of VCDIFF. Checked
+        // on the Steam install (app 3595230, buildid 23766496).
+        {
+            Layout L;
+            L.HeaderVersion = 23;
+            L.HeaderSize = 0xd8;
+            L.ZoneSizeAt = 0x30;
+            L.CheckZoneSize = true;
+            L.Title = "Modern Warfare II blocks";
             Register(L);
         }
         // Modern Warfare III (2023), header version 24, and its .fp update patch: a 0xe0-byte header

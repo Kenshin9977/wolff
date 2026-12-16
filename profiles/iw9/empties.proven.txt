@@ -1,0 +1,3 @@
+# See blocks.proven.txt: weapon|82's empty allocation aligns block 15's cursor to 8.
+weapon|82
+libshader|7
