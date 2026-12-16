@@ -20,3 +20,4 @@ libshader|7
 weapon|72
 weapon|79
 weapon|82
+weapon|83
