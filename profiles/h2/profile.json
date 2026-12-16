@@ -1,19 +1,43 @@
 {
   "name": "h2",
   "title": "Call of Duty: Modern Warfare 2 Campaign Remastered (H2)",
-  "note": "Modern Warfare 2 Campaign Remastered (H2, MWR's engine): no exe dump (its .text is encrypted), so no address. Its tables are MWR's (h1) translated onto h2-mod's struct layouts (src/client/game/assets.hpp), with lines read from the zones' bytes where neither says; each such line is marked in tables.hand.txt. 435 of the 437 zones walk to their last byte (oilrig needs a layout, dcburning stops in a turret weapon); no blocks.txt: no recording to derive it from (graywolf-tools/docs/games/H2.md).",
-  "image_base": "0x0",
+  "note": "Modern Warfare 2 Campaign Remastered (H2, MWR's engine). Exe: the Battle.net MW2CR.exe (PE stamp 0x6023ed08) dumped decrypted, flattened. Tables generated from it (zk.py gen) with MWR's two hand tables at H2's addresses; blocks.txt derived from the recording. 437 of 437 zones walk to their last byte (graywolf-tools/docs/games/H2.md).",
+  "image_base": "0x7ff7eb810000",
   "ghidra": {
     "project_name": "",
     "epilogue_tags": [],
-    "epilogue_tags_note": "no exe dump"
+    "epilogue_tags_note": "none (no Ghidra project for h2)"
   },
   "zone_format": "s1",
   "transcriber": "asm",
   "max_zone_mb": 4096,
-  "rva": {},
-  "rva_note": "none: no exe dump",
-  "globals": {},
+  "rva": {
+    "file_read": "0x3e6370",
+    "load_stream": "0x41ba70",
+    "load_string": "0x41bb00",
+    "load_string_ptr": "0x41bac0",
+    "stream_init": "0x41b830",
+    "push": "0x41b960",
+    "pop": "0x41b8e0",
+    "insert_ptr": "0x41b8a0",
+    "resolve": "0x41ba30",
+    "resolve_deref": "0x41b9f0",
+    "decode_ref": "0x287690",
+    "alloc": "0x3e6890"
+  },
+  "rva_note": "discover (load_stream, file_read, push, pop, insert_ptr, load_string(_ptr), globals, blocks, dead block, markers, read return); stream_init, resolve, resolve_deref at MWR's offsets from Load_Stream (-0x240, -0x40, -0x80), byte-identical to MWR's with rip targets masked; decode_ref called by both resolves; alloc the call returning the asset array in DB_LoadXFile's tail (0x3e5e10)",
+  "globals": {
+    "block_index": "0x417b0c0",
+    "stream_pos": "0x417b080",
+    "block_table": "0x417b0c8",
+    "block_cursors": "0x417b088",
+    "stack_depth": "0x417b4d0"
+  },
+  "asset_dispatch": {
+    "fn": "0x400740",
+    "var": "0x224f608",
+    "note": "the asset loop body (called from DB_LoadXFile 0x3e5e59): Load_Stream(flag, varXAsset, 16), then Load_XAssetHeader (0x400790) compares the type and calls the type's Load_<T>Ptr, as MWR"
+  },
   "stream": {
     "conditional_pointer_reads": true,
     "blocks": 7,
@@ -29,7 +53,7 @@
       3
     ],
     "pointer_ifs": true,
-    "pointer_ifs_note": "the string loaders (25 tables, f384680 the asset names) test their field as an IF chain (`!= 0`, then the inline marker): a back reference is the `!= 0` arm with no marker, which the walk records only with this (233,023 on the sample, every one placed by the layout)",
+    "pointer_ifs_note": "the string loaders test their field as an IF chain (`!= 0`, then the inline marker): a back reference is the `!= 0` arm with no marker, which the walk records only with this (as MWR)",
     "resident_slot": {
       "block": 3,
       "size": 8,
@@ -37,7 +61,13 @@
     },
     "backref_style": "iw6",
     "align_choice": "min",
-    "null_page": true
+    "null_page": true,
+    "load_stream_read_return": "0x41baaf",
+    "temp_block_keep": {
+      "at": "0x41b905",
+      "resume": "0x41b91c",
+      "note": "pop (0x41b8e0) rewinds the temp block (0) to the pushed position; skipped (MWR's 0x39f1b5)"
+    }
   },
   "inert_base": [],
   "tables": {
@@ -51,18 +81,26 @@
     "identical_zones_min": 0,
     "reads_ratio_min": 0.0,
     "occurrences_min": 0,
-    "note": "no exe: checked by walking every zone of the install (435/437 to their last byte)"
+    "note": "not released yet"
   },
   "zone_load": {
-    "note": "MWR's zone load (the h1 profile's), the same header and lists in every H2 zone",
+    "note": "the tail of DB_LoadXFile (the S1ffu100 check at 0x3e5d48): the 0x48-byte XFile, stream_init, the 0x28-byte XAssetList raw-read into a static; under push(3) the script strings (0x3f8070) and XGlobals (0x4017d0); pop; under push(3) the array allocated (0x3e6890), Load_Stream-ed, and each entry dispatched (0x400740); as MWR",
     "style": "iw6",
     "header_size": "0x48",
+    "asset_list_static": "0x20b27f8",
     "asset_list_size": "0x28",
-    "list_block": 3
+    "var_asset_list": "0x224f630",
+    "var_string_list": "0x224d5a8",
+    "load_string_list": "0x3f8070",
+    "var_globals": "0x224f660",
+    "load_globals": "0x4017d0",
+    "list_block": 3,
+    "list_refs": true,
+    "list_refs_note": "[bytes] a back reference below the first asset's block-3 offset names an asset through its asset list entry's header slot (+8): material techset pointers (573 in code_post_gfx, every one on an entry holding a techset); read off the zones, no recording"
   },
   "crt": {},
   "export": {
     "both_marker_assets": true,
-    "both_marker_assets_note": "a SUB* row (a pointer taking the resident marker too, which only an asset loader inserts) is an asset pointer: every one of the 75 readers holding one resolves its back reference with resolve_deref (0x39f2a0)"
+    "both_marker_assets_note": "a SUB* row (a pointer taking the resident marker too, which only an asset loader inserts) is an asset pointer: its back reference resolves with resolve_deref (0x41b9f0), as MWR"
   }
 }
