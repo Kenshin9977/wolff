@@ -1,10 +1,8 @@
-# Sample, 2026-12-15: 26 of 437 zones, 13122 of 35012 MB; 60 asset types, each >= min(3, install)
-eng_code_pre_gfx
-eng_ui
-fra_patch_ui
-techsets_ui
+# Sample, 2026-12-16: 23 of 437 zones, 13119 of 35012 MB; 60 asset types, each >= min(3, install)
+rus_patch_ui
+spa_patch_ui
+ara_patch_ui
 eng_common
-patch_boneyard
 patch_dc_whitehouse
 eng_cliffhanger
 patch_ui
@@ -12,7 +10,6 @@ eng_code_post_gfx
 patch_common
 eng_oilrig
 eng_contingency
-eng_roadkill
 patch_code_post_gfx
 techsets_common
 code_post_gfx
