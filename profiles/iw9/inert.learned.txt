@@ -1,0 +1,2 @@
+# written by emusweep --learn: leaf code with no .pdata entry that faulted and cannot reach the stream
+7ff6047f0830  # leaf 0x2f70830 (no .pdata, no call; called from 0x6a58dd2) faulted at 0x2f70837 writing 0xe54b0 (zone mp_saba2_-313_-40_0_0_tr)

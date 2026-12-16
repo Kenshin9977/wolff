@@ -1,0 +1,113 @@
+{
+  "name": "iw9",
+  "title": "Call of Duty: Modern Warfare II (2022) (IW9)",
+  "note": "Addresses from the decrypted cod22-cod.exe (Cordycep 2.9.4.0 dump of 2026-12-16, PE timestamp 0x6a31597f = the Steam install's, app 3595230 buildid 23766496), flattened (file offset == RVA). Every primitive read by disassembly; the stream code is Modern Warfare 2019's and Vanguard's shape (globals, Load_Stream's flag inverted) with sixteen blocks, block 15 the asset block and 11 the memset one. Cordycep's CoDMW5Handler.toml patterns resolve to the functions named here (C:\\tmp\\mwii\\sig_resolve.txt): ParseFastFile 0x31d1fd0, ReadXFile 0x31c78d0, AllocateUniqueString 0x3348120, LinkGenericXAsset 0x31c95d0, GetXAssetHeaderSize 0x31c6030, InitAssetAlignmentInternal 0x2848320, ResolveStreamPosition 0x6a58930, AssignFastFileMemoryPointers 0x31d1a50, XAssetOffsetList 0xb5c4c10, ZoneLoaderFlag 0xb5c4be2.",
+  "image_base": "0x7ff601880000",
+  "ghidra": {
+    "project_name": "iw9dump",
+    "epilogue_tags": []
+  },
+  "zone_format": "iw8",
+  "zone_format_note": "the decompressed zone starts with Modern Warfare 2019's 0x20-byte XAssetList {u64 stringCount, strings (-2: inline), u64 assetCount, assets (-2)}, then the string slots and their text, then the asset array of {u64 type, u64 header}",
+  "transcriber": "asm",
+  "rva": {
+    "file_read": "0x31c78d0",
+    "load_stream": "0x31d2110",
+    "load_string": "0x31d2210",
+    "load_string_ptr": "0x31d2160",
+    "push": "0x31d1d60",
+    "pop": "0x31d1cd0",
+    "insert_ptr": "0x31d1bc0",
+    "alloc": "0x6a58860",
+    "resolve": "0x6a58930",
+    "resolve_deref": "0x6a588c0",
+    "advance": "0x2848780"
+  },
+  "rva_note": "file_read = DB_ReadXFile(dst, n) 0x31c78d0. Load_Stream 0x31d2110 (4 488 call sites): `cmp ecx, 1; je ret` (flag 1 reads nothing), block 11 memsets (0x802c730), any other block reads through file_read, then the position 0xc8c7620 advances. load_string 0x31d2210: the text one byte at a time through file_read; load_string_ptr 0x31d2160 the same then AllocateUniqueString 0x3348120, *p = its index. push 0x31d1d60 / pop 0x31d1cd0: a stack at 0xc8c76b0 (16 bytes a level: the position at +0, the block at +8) whose depth is 0xc8c7ab0; pop rewinds block 1 and aligns block 2 to 32; both switch blocks through 0x31d1de0, which sends 3, 4, 5, 7, 9, 13 and 14 to 15 (the position saved in the old block's cursor, the new one's taken). insert_ptr 0x31d1bc0: push(15), advance(7), 8 bytes, pop. alloc 0x6a58860: advance(7) and the position (0x6a58880, 0x6a588a0 the same). resolve 0x6a58930 / resolve_deref 0x6a588c0: block = (v >> 32) & 0xf, offset = (u32)v - 1 (+ 0x2848980(block) when bit 36 is set), through the asset offset lists (0x2848250). advance 0x2848780(mask): the position aligned in its block, moved through the block's asset offset list (0xb5c4c10) when there is one; gated on ZoneLoaderFlag 0xb5c4be2.",
+  "globals": {
+    "block_index": "0xc8c76a8",
+    "stream_pos": "0xc8c7620",
+    "block_table": "0xc8c7520",
+    "block_cursors": "0xc8c7628",
+    "stack_depth": "0xc8c7ab0"
+  },
+  "globals_note": "AssignFastFileMemoryPointers 0x31d1a50 copies sixteen {base, size} entries into 0xc8c7520 and the cursors 0xc8c7628..0xc8c76a0 (block table + 0x108)",
+  "asset_dispatch": {
+    "fn": "0x6a62490",
+    "var": "0x11c869a0",
+    "flag": 1,
+    "note": "ParseFastFile 0x31d1fd0: varXAsset (0x11c869a0) = &list[i]; Load_XAsset(1) 0x6a62490 (no read: the entry is in the array); it sets varXAssetHeader (0x11c86960) and calls the type switch 0x6a624e0 (a `cmp edx, N; jne` chain, 206 cases, 0..213) which calls each Load_<T>Ptr with the same flag"
+  },
+  "stream": {
+    "conditional_pointer_reads": true,
+    "blocks": 16,
+    "block_entry_size": 16,
+    "dead_blocks": [
+      11
+    ],
+    "flag_inverted": true,
+    "marker_inline": "0xfffffffffffffffe",
+    "marker_resident": "0xffffffffffffffff",
+    "marker_other": [
+      "0xfffffffffffffffd"
+    ],
+    "backref_max_nibble": "0xf",
+    "backref_style": "block32",
+    "byte_strings": true,
+    "load_stream_read_return": "0x31d214d",
+    "resident_slot": {
+      "block": 15,
+      "size": 8,
+      "align": 8,
+      "marker": "0xfffffffffffffffd"
+    },
+    "kuser_shared_data": true,
+    "advance_wrappers": true,
+    "extended_semantics": true,
+    "pointer_ifs": true,
+    "backref_asset_bit": 36,
+    "derive_with_empties": true,
+    "growing_blocks": [
+      15
+    ],
+    "null_page": true,
+    "null_page_note": "AllocateUniqueString 0x3348120, engine code skipped, returns 0 and load_string_ptr reads the interned index through it (0x31d21dd): a zero page reads as index 0"
+  },
+  "inert_base": [],
+  "tables": {
+    "generated": "tables.generated.txt",
+    "hand": "tables.hand.txt",
+    "inert_proven": "inert.proven.txt",
+    "inert_reach": "inert.reach.txt",
+    "blocks": "blocks.txt"
+  },
+  "release": {
+    "identical_zones_min": 0,
+    "reads_ratio_min": 1.0,
+    "occurrences_min": 0
+  },
+  "zone_load": {
+    "style": "iw8",
+    "note": "ParseFastFile 0x31d1fd0: file_read of the 0x20-byte XAssetList into the caller's (var 0x11c869b8); push(15), varScriptStringList (0x11e3a588) = list, Load_ScriptStringList(1) 0x70681a0, list->byte 4 = 1, pop; push(15), the array allocated (0x6a58860) and read (count x 16; memset in block 11), the asset loop (0x31cb060/0x31cb070 abort tests), pop",
+    "header_size": "0x0",
+    "asset_list_size": "0x20",
+    "list_block": 15,
+    "var_asset_list": "0x11c869b8",
+    "var_string_list": "0x11e3a588",
+    "load_string_list": "0x70681a0",
+    "init_alignment": "0x2848320",
+    "init_alignment_note": "InitAssetAlignmentInternal 0x2848320: empties the blocks' asset offset lists (0xb5c4c10)",
+    "list_setter": "0x31d2350",
+    "list_setter_note": "0x31d2350(list): ParseFastFile hands the XAssetList to this setter first; its global 0xc8c7b80 is read by the script string remap 0x31d2360 (index -> the list's string slot) that model readers call"
+  },
+  "asset_link": {
+    "fn": "0x31c95d0",
+    "sizes": "0x8282980",
+    "stride": "48",
+    "note": "LinkGenericXAsset 0x31c95d0(type, &header): the Ptr loaders store its result in the slot; GetXAssetHeaderSize 0x31c6030 reads the u32 at 0x8282980 + 48 x type (xanim 216, xmodel 384, material 96, image 72)"
+  },
+  "crt": {
+    "0x802c730": "memset",
+    "0x802be70": "memmove"
+  }
+}
