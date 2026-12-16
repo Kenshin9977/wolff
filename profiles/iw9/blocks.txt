@@ -1679,6 +1679,7 @@ weapon|72|15|8
 weapon|77|15|4
 weapon|79|15|4
 weapon|82|15|8
+weapon|83|15|8
 weapon|84|15|512
 weapon|85|material|1|1
 weapon|86|material|1|1

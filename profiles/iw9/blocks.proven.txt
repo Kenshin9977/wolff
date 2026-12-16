@@ -1,9 +1,13 @@
-# Not from the machine code: from the recording. A weapon's three empty LIST+ (count 0 at 0x390, 0x3a0,
-# 0x3b0, the pointer -2) after weapon|70's 4 bytes leave block 15's cursor 8-aligned in every zone
-# where the next read shows it (the 12 gaps derive could not explain: ingame_base_mp, ingame_mp,
-# ingame, global_cp, global_stream_mp); weapon|84 (512 when it reads) votes no 476 times, so the
-# alignment is taken as weapon|82's (82 and 83 never read, no block of their own). 83 is as likely.
+# Proven in the loader's code (cod22-cod_dump.exe, flattened). Load_weapon 0x7dd9560: each of its
+# LIST+ at 0x398 and 0x3a8 (actions 82 and 83, counts u32 0x390 / 0x3a0) runs, whenever the
+# pointer is set (-2), `mov ecx, 7; call advance 0x2848780` (block 15's cursor aligned to 8) before
+# it takes the cursor and reads count * 0x18 bytes (0x7dd990e-0x7dd991a, 0x7dd9996-0x7dd99a2): an
+# empty list aligns too. The recording agrees: the 12 gaps derive could not explain (ingame_base_mp,
+# ingame_mp, ingame, global_cp, global_stream_mp) are 82's, with a count of 0.
 weapon|82|15|8
-# libshader's shader list (ARRAY of 8-byte entries, u32 count 0x40) aligns 8, empty too: code_post_gfx's
-# 4 libshaders, the only ones of the install, made derive overfit 16 and empties miss it (under 5 votes).
+weapon|83|15|8
+# Load_libshader 0x70661d0: its shader list (ptr 0x48, u32 count 0x40, 8-byte entries; action 7, the
+# -2 branch) runs `mov ecx, 7; call advance` (0x70662ca-0x70662d6) before the count is read: aligned
+# to 8 even when empty. code_post_gfx's 4 libshaders, the only ones of the install, made derive
+# overfit 16 and empties miss it (under 5 votes).
 libshader|7|15|8

@@ -1,3 +1,5 @@
-# See blocks.proven.txt: weapon|82's empty allocation aligns block 15's cursor to 8.
+# See blocks.proven.txt: Load_weapon's LIST+ at 0x398 / 0x3a8 and Load_libshader's list at 0x48 align
+# block 15's cursor to 8 before reading, an empty list too (advance 0x2848780, mask 7).
 weapon|82
+weapon|83
 libshader|7
