@@ -1,0 +1,10 @@
+# Proven in the loader's code (sp22-cod_dump.exe, flattened), as iw9's. Load_weapon 0x877c070: each of its
+# LIST+ at 0x358 and 0x368 (actions 79 and 80, counts u32 0x350 / 0x360) runs, whenever the pointer is
+# set, `mov ecx, 7; call advance 0x28a6b30` (block 15's cursor aligned to 8) before it takes the cursor
+# and reads count * 0x18 bytes (0x877c3f3-0x877c3f8, 0x877c47b-0x877c480): an empty list aligns too.
+weapon|79|15|8
+weapon|80|15|8
+# Load_libshader 0x870a810: its shader list (ptr 0x48, u32 count 0x40, 8-byte entries; action 7, the -2
+# branch) runs `mov ecx, 7; call advance` (0x870a90a-0x870a916) before the count is read: aligned to 8
+# even when empty.
+libshader|7|15|8
