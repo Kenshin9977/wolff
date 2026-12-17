@@ -1,0 +1,24 @@
+# Generated from the recording - do not hand edit.
+# actions whose count-0 allocation still aligns the block cursor
+attachment|102
+attachment|205
+attachment|58
+attachment|65
+attachment|74
+attachment|95
+computeshader|8
+f872b990|5
+f872ed50|5
+f874b8c0|10
+f874b8c0|11
+f874b8c0|14
+f874b8c0|3
+f874b8c0|5
+f874b8c0|6
+f874b8c0|8
+f877c7a0|147
+libshader|7
+weapon|69
+weapon|76
+weapon|79
+weapon|80
