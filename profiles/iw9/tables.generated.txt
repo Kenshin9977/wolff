@@ -26416,13 +26416,7 @@ SELF|0x2558
 AT|0x10|f706bc70
 AT|0x24|f706c220
 AT|0x70|f706bc70
-IF|u8@0x88 == 2
-AT|0x90|f7e03730
-ELSE
-IF|u8@0x88 == 1
-AT|0x90|f7d8ec80
-ENDIF
-ENDIF
+AT|0x90|f7d9d780
 IF|u64@0x98 != 0
 IF|i64@0x98 == -1
 ARRAY|u32@0xa8|0x18|f7d9ce80_e1
@@ -26509,23 +26503,7 @@ AT|0x2540|f7d9ce80_e5
 # = f7e02ad0
 SELF|0x108
 AT|0x8|f706c220
-IF|u8@0x10 == 1
-AT|0x18|f7db6ec0
-AT|0x20|f7db6ec0
-AT|0x28|f7db6ec0
-AT|0x48|f7db6ec0
-AT|0x50|f7db6ec0
-AT|0x58|f7db6ec0
-AT|0x78|f7db6ec0
-AT|0x80|f7db6ec0
-AT|0x88|f7db6ec0
-ELSE
-IF|u8@0x10 == 0
-AT|0x18|f7db6ec0
-AT|0x20|f7db6ec0
-AT|0x28|f7db6ec0
-ENDIF
-ENDIF
+AT|0x18|f7e02f10
 AT|0xc8|f7e02ad0_e1
 AT|0xd8|f7e02ad0_e1
 AT|0xf8|f7d8a310

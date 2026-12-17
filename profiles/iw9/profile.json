@@ -70,6 +70,10 @@
     "growing_blocks": [
       15
     ],
+    "base_from_var": true,
+    "base_from_var_note": "the recorder takes a var-global reader's base from its var (the caller sets it just before the call), not the first heap pointer in rdx/r8/r9: 0x7ddbf50 hands its strings at 0x60 and 0xa8 to 0x706bc70 (0x7ddc117, 0x7ddc135) with the previous string's address still in rdx",
+    "array_readers": ["0x7d9a610", "0x7063180"],
+    "array_readers_note": "array readers (count in rdx, Load_Stream of count x stride, then each element) whose callers leave no heap pointer in r8: f7d9a840 0x7d9a89c (`movsxd rdx, [rax + 8]; call 0x7d9a610`, stride 0x20), aianimset f7062630 0x7062735 (`mov edx, [rax + 0x20]; call 0x7063180`, stride 0x78); the recorder's array test misses them and the per-occurrence check looked for one struct at the array's base",
     "null_page": true,
     "null_page_note": "AllocateUniqueString 0x3348120, engine code skipped, returns 0 and load_string_ptr reads the interned index through it (0x31d21dd): a zero page reads as index 0"
   },
