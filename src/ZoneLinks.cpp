@@ -437,7 +437,9 @@ std::string ProfileKey(const LoadedProfile& Loaded)
         std::lock_guard<std::mutex> G(Lock);
         if (const auto It = Known.find(&Loaded); It != Known.end()) return It->second;
     }
-    // what the walk and so the index depend on: the profile, its tables and its stream layout
+    // what the walk and so the index depend on: the profile, its tables and its stream layout, each
+    // file's lines ended by LF whatever its checkout wrote (a git checkout with core.autocrlf gives
+    // CRLF, the port's archive LF: the same tables, the same key; LF files hash as they always did)
     uint64_t H = 0xcbf29ce484222325ull;
     const auto Mix = [&H](const std::string& S) { H = Fnv1a(S, H); };
     const auto& P = Loaded.Profile;
@@ -447,7 +449,12 @@ std::string ProfileKey(const LoadedProfile& Loaded)
     for (const auto& F : Files)
     {
         std::ifstream In(F, std::ios::binary);
-        Mix(fs::path(F).filename().string() + "\n" + std::string(std::istreambuf_iterator<char>(In), std::istreambuf_iterator<char>()));
+        std::string Text(std::istreambuf_iterator<char>(In), {});
+        size_t To = 0;
+        for (size_t I = 0; I < Text.size(); I++)
+            if (Text[I] != '\r' || I + 1 >= Text.size() || Text[I + 1] != '\n') Text[To++] = Text[I];
+        Text.resize(To);
+        Mix(fs::path(F).filename().string() + "\n" + Text);
     }
     char B[40];
     snprintf(B, sizeof(B), "%s_%016llx", P.Name.c_str(), (unsigned long long)H);
