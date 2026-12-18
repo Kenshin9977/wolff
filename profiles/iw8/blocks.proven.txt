@@ -76,7 +76,7 @@ f2d962b0|1|5|8
 f2d9d1d0|1|5|4
 f2d9f810|5|5|8
 f2d9f900|5|5|8
-f2da05f0|164|5|8
+f2da05f0|164|5|4
 f2da05f0|238|5|8
 f2da05f0|244|5|8
 f2da05f0|245|5|8
@@ -84,11 +84,11 @@ f2da05f0|49|5|16
 f2da05f0|63|5|16
 f2da05f0|75|5|32
 f2da2420|5|f2da2420_e2|5|8
-f2dc34e0|12|5|32
+f2dc34e0|12|5|8
 f2dc53b0|7|5|8
 f2de82d0|1|5|8
 f2e42f40|2|5|4
-f2e42f40|3|5|64
+f2e42f40|3|5|8
 f2e42f40_e1|1|5|2
 f2e432d0|1|5|8
 f2e432d0|3|5|2
@@ -123,3 +123,6 @@ f2de5ab0_e4|1|5|8
 # mask 3) aligned 4; the recordings' largest agreeing alignment (64, 32) overfit: common_mp's block 5 drifted 0x4ff0 ahead
 xcam|4|5|8
 f2e00e00|2|5|4
+# weapon: the 0x18-byte struct lists at 0x140 and 0x150 (counts u32 0x138, 0x148), never filled in a recording, align the cursor to 8 when empty (empties.txt): after weapon|37's 76 bytes, the next string sits 8-aligned in every campaign level (captive, highway, lab, proxywar, townhoused, tunnels: 4 bytes past the end)
+weapon|47|5|8
+weapon|48|5|8
