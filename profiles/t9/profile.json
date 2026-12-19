@@ -44,7 +44,8 @@
     "growing_blocks": [
       4,
       5,
-      6
+      6,
+      12
     ],
     "resident_slot": {
       "block": 4,
