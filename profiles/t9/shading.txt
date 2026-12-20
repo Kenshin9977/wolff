@@ -922,7 +922,7 @@
 0x2e677661122e245|color+roughness|color_technique=5|rough_value=0x44|size=0x700|tint_color=0x404|tint_mask=A0AB1041|tint_mask_channel=a
 0x2e6920c8baaefba|color+roughness|color_technique=5|rough_range=0x58|size=0x300|tint_color=0x104|tint_mask=A0AB1041|tint_mask_channel=a
 0x2e73549501bdf16|color+roughness|color_technique=5|rough_value=0x28|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
-0x2e7456621b20ebd|state|blend=opaque|size=0x300
+0x2e7456621b20ebd|state+water|blend=opaque|size=0x300|water_color=A0AB1041|water_flow=0x230|water_flow_on=0x224|water_lobe=0x260|water_lobe_weight=0x270|water_opacity=0x2a4|water_reach=0x2b0|water_slope=0x280|water_tile=0x228
 0x2e74b06013debb9|color+roughness|color_technique=5|rough_range=0x6c|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x2e8fac27df8915c|color+roughness|color_technique=5|rough_value=0x2c|size=0x100|tint_color=0x10|tint_mask=A0AB1041|tint_mask_channel=a
 0x2e9885bee612cac|color+roughness|color_technique=5|rough_value=0x70|size=0x200|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r
@@ -2288,6 +2288,7 @@
 0x5e2b1ebd074bff|color+roughness|color_technique=5|rough_range=0x44|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x5e459d2162a0c48|color+state|alpha=opaque|blend=opaque|color_technique=3|size=0x400|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x5e5521942ce6378|color+state|blend=alpha|color_technique=6|size=0x300|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r|vertex_alpha=1
+0x5e6a3de3e9cc706|water|water_color=A0AB1041|water_flow=0x230|water_flow_on=0x224|water_lobe=0x260|water_lobe_weight=0x270|water_opacity=0x2a4|water_reach=0x2b0|water_slope=0x280|water_tile=0x228
 0x5e71ee0d51b7d43|color+state|blend=alpha|color_technique=6|size=0x300|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r
 0x5e730b6edd53c2f|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x4c|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x5e73146b8e24a43|color+state|blend=alpha|color_technique=5|size=0x100|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r|vertex_alpha=1
@@ -3792,6 +3793,7 @@
 0x93c7e4096398234|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x40|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x93cb979965b3d82|color+emissive+state|alpha=opaque|blend=opaque|color_technique=5|emissive_color=0x230|emissive_frames=0x12c|emissive_map=C089AC16|emissive_technique=6|size=0x400|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x93e01a6b2b42437|color+state+layers|alpha=opaque|blend=opaque|color_technique=5|layer1_color=A0AB1041|layer1_height=0x64|layer1_normal=55A604DC|layer1_rotate=0x74|layer1_rough=E9817F0D|layer1_rough_range=0x40|layer1_scale=0x80|layer1_tint=0x8|layer2_color=80951342|layer2_height=0x68|layer2_mask=04429A80|layer2_mask_channel=r|layer2_mask_levels=0x88|layer2_mask_scale=0x58|layer2_normal=55A604DF|layer2_rotate=0xac|layer2_rough=5031EE8E|layer2_rough_range=0xa4|layer2_scale=0xc0|layer2_tint=0xb0|layers=2|layers_technique=13|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
+0x93e590a88ffec7a|water|water_color=A0AB1041|water_flow=0x30|water_flow_on=0x24|water_lobe=0x60|water_lobe_weight=0x70|water_opacity=0xa4|water_reach=0xb0|water_slope=0x80|water_tile=0x28
 0x93e74d7a3f43724|normal+state|normal_only=1|size=0x100
 0x93f7365db481c33|color+state+layers|alpha=opaque|blend=opaque|color_technique=5|layer1_color=A0AB1041|layer1_height=0x50|layer1_normal=55A604DC|layer1_rotate=0x60|layer1_rough=E9817F0D|layer1_rough_range=0x2c|layer1_scale=0x6c|layer1_tint=0x8|layer2_color=80951342|layer2_height=0x54|layer2_mask=04429A80|layer2_mask_channel=r|layer2_mask_levels=0x74|layer2_mask_scale=0x44|layer2_normal=55A604DF|layer2_rotate=0x98|layer2_rough=5031EE8E|layer2_rough_range=0x90|layer2_scale=0xac|layer2_tint=0x9c|layers=2|layers_technique=13|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0x93f8f056aa9f611|color+state+layers|alpha=opaque|blend=opaque|color_technique=5|layer1_color=A0AB1041|layer1_height=0x88|layer1_normal=55A604DC|layer1_rotate=0x98|layer1_rough=E9817F0D|layer1_rough_range=0x64|layer1_scale=0xa4|layer1_tint=0x8|layer2_color=80951342|layer2_height=0x8c|layer2_mask=04429A80|layer2_mask_channel=r|layer2_mask_levels=0xac|layer2_mask_scale=0x7c|layer2_normal=55A604DF|layer2_rotate=0xec|layer2_rough=5031EE8E|layer2_rough_range=0xe4|layer2_scale=0x100|layer2_tint=0xf0|layer3_color=80951343|layer3_height=0xcc|layer3_mask=04429A80|layer3_mask_channel=g|layer3_mask_levels=0xbc|layer3_mask_scale=0x7c|layer3_normal=55A604DE|layer3_rotate=0x12c|layer3_rough=5031EE8F|layer3_rough_range=0x114|layer3_scale=0x130|layer3_tint=0x11c|layers=3|layers_technique=13|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
@@ -4517,6 +4519,7 @@
 0xac27919923dae6f|color+emissive+state|alpha=opaque|blend=opaque|color_technique=5|emissive_color=0x1e0|emissive_frames=0x140|emissive_map=C089AC16|emissive_technique=6|size=0x400|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xac3049080eefa9c|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x5c|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xac48af18305afdb|color+roughness|color_technique=5|rough_value=0x68|size=0x200|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r
+0xac4f11fe66cd6ff|water|water_color=A0AB1041|water_flow=0x30|water_flow_on=0x24|water_lobe=0x60|water_lobe_weight=0x70|water_opacity=0xa4|water_reach=0xb0|water_slope=0x80|water_tile=0x28
 0xac4fd9e7fab666c|color+state|alpha=opaque|blend=opaque|color_technique=3|size=0x600|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xac54534c72e9010|color+state|alpha=opaque|blend=opaque|color_technique=6|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xac563d2e5f7ab71|color+roughness|color_technique=5|rough_value=0x50|size=0x200|tint_color=0x4|tint_mask=199A03D3|tint_mask_channel=r
@@ -6060,7 +6063,7 @@
 0xe3545fc26473979|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x68|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xe358596a8a30a0|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x40|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xe35a583812a4f41|roughness|rough_range=0x34|size=0x300
-0xe373bab57264656|state|blend=opaque|size=0x300
+0xe373bab57264656|state+water|blend=opaque|size=0x300|water_color=A0AB1041|water_flow=0x230|water_flow_on=0x224|water_lobe=0x260|water_lobe_weight=0x270|water_opacity=0x2a4|water_reach=0x2b0|water_slope=0x280|water_tile=0x228
 0xe37b04fb5760e77|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x40|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xe37b2caf54cb1bb|color+state+roughness|alpha=opaque|blend=opaque|color_technique=5|rough_range=0x40|size=0x200|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a
 0xe37d57deb6382bc|color+emissive+state|alpha=opaque|blend=opaque|color_technique=5|emissive_color=0x1c0|emissive_frames=0x124|emissive_map=C089AC16|emissive_technique=6|size=0x300|tint_color=0x4|tint_mask=A0AB1041|tint_mask_channel=a

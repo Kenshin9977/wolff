@@ -1,6 +1,6 @@
 # Generated from the game's pixel shaders - do not hand edit.
 # technique set|recipe|key=value... (MaterialDescription.h)
-ei/effect_lit_specular_blend#2843f95a|surface|gloss_range=176|surface_technique=6
+ei/effect_lit_specular_blend#2843f95a|surface+glass|glass_technique=6|gloss_range=176|surface_technique=6
 el/lit_emissive_scroll_transparent_fx_correct_adjust#3236dcd6|color+surface|color_technique=5|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 lit_weapon_impact#da7372ff|surface|gloss_range=164|surface_technique=6
 lit_weapon_impact_advanced#da7372ff|surface|gloss_range=176|spec_tint=160|surface_technique=6
@@ -32,15 +32,15 @@ mc/fxanim_micro_tile_blend#e6142445|color+surface|color_technique=3|gloss_range=
 mc/fxanim_micro_tile_grime_mix#e6142445|color+surface|color_technique=3|gloss_range=164|surface_technique=3|tint_color=224|tint_mask=A0AB1041|tint_mask_channel=a
 mc/fxanim_vegetation#e6142445|color+surface|color_technique=3|gloss_range=176|surface_technique=3|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 mc/fxanim_vegetation_plus#e6142445|color+surface|color_technique=3|gloss_range=176|surface_technique=3|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-mc/glass#e6142445|color+surface|color_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-mc/glass_backlit#e6142445|color+surface|color_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-mc/glass_colorswatch#e6142445|surface|gloss_range=164|surface_technique=6
-mc/glass_nocolor#e6142445|surface|gloss_range=164|surface_technique=6
-mc/glass_nocolor_mix#e6142445|surface|gloss_range=164|surface_technique=6
-mc/glass_nocolor_tile#e6142445|surface|gloss_range=164|surface_technique=6
+mc/glass#e6142445|color+surface+glass|color_technique=6|glass_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+mc/glass_backlit#e6142445|color+surface+glass|color_technique=6|glass_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+mc/glass_colorswatch#e6142445|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
+mc/glass_nocolor#e6142445|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
+mc/glass_nocolor_mix#e6142445|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
+mc/glass_nocolor_tile#e6142445|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
 mc/glass_opaque#e6142445|color|color_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-mc/glass_shard#e6142445|color+surface|color_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-mc/glass_shard_nocolor#e6142445|surface|gloss_range=164|surface_technique=6
+mc/glass_shard#e6142445|color+surface+glass|color_technique=6|glass_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+mc/glass_shard_nocolor#e6142445|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
 mc/hacked#e6142445|color|color_technique=5|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 mc/hair#e6142445|surface|gloss_range=164|spec_tint=176|surface_technique=6
 mc/hair_alphatest#e6142445|surface|gloss_range=164|spec_tint=176|surface_technique=6
@@ -272,6 +272,7 @@ mc/lit_transparent_reveal_script_advanced#e6142445|color|color_technique=5|tint_
 mc/lit_transparent_reveal_script_plus#e6142445|color|color_technique=5|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 mc/lit_transparent_scope#e6142445|color+surface|color_technique=5|gloss_range=192|spec_tint=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 mc/lit_transparent_viewmodel_noduplicate#e6142445|color+surface|color_technique=5|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+mc/lit_transparent_water_flow#e6142445|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
 mc/lit_vehicle#e6142445|color+surface|color_technique=3|gloss_range=192|surface_technique=3|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 mc/lit_vehicle_backlit#e6142445|backlit+color+surface|backlight_color=208|backlit_technique=6|color_technique=6|gloss_range=192|surface_technique=6|thickness_channel=r|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 mc/lit_vehicle_tread#e6142445|color+surface|color_technique=3|gloss_range=176|surface_technique=3|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
@@ -443,9 +444,9 @@ wc/decal_emissive_scroll#882572b8|color+emissive|color_technique=5|emissive_colo
 wc/decal_emissive_scroll_script#882572b8|color|color_technique=5|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 wc/emissive_objective#882572b8|emissive|emissive_color=288|emissive_technique=6
 wc/eye_dni#882572b8|emissive|emissive_color=208|emissive_technique=6
-wc/glass#882572b8|color+surface|color_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-wc/glass_backlit#882572b8|color+surface|color_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
-wc/glass_nocolor#882572b8|surface|gloss_range=164|surface_technique=6
+wc/glass#882572b8|color+surface+glass|color_technique=6|glass_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+wc/glass_backlit#882572b8|color+surface+glass|color_technique=6|glass_technique=6|gloss_range=176|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+wc/glass_nocolor#882572b8|surface+glass|glass_technique=6|glass_tint=0xb0|gloss_range=164|surface_technique=6
 wc/glass_opaque#882572b8|color|color_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 wc/hair#882572b8|surface|gloss_range=164|spec_tint=176|surface_technique=6
 wc/hair_alphatest#882572b8|surface|gloss_range=164|spec_tint=176|surface_technique=6
@@ -557,6 +558,12 @@ wc/lit_transparent_plus#882572b8|color+surface|color_technique=5|gloss_range=176
 wc/lit_transparent_reveal#882572b8|color+surface|color_technique=5|gloss_range=192|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 wc/lit_transparent_reveal_plus#882572b8|color+surface|color_technique=5|gloss_range=192|surface_technique=6|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
 wc/lit_transparent_reveal_script_plus#882572b8|color|color_technique=5|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
+wc/lit_transparent_water_flow#882572b8|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
+wc/lit_water_sim_flow_normal#882572b8|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
+wc/lit_water_sim_flow_normal_color#882572b8|water|water_color=D8BD9CD3|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8|water_tint=0x120
+wc/lit_water_sim_flow_normal_only_sun#882572b8|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
+wc/lit_water_sim_flow_normal_only_sun_and_only_global_probe#882572b8|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
+wc/lit_water_sim_flow_normal_only_sun_expensive#882572b8|water|water_color=A0AB1041|water_flow=0x140|water_flow_on=0x1d4|water_lobe=0xf0|water_lobe_weight=0x100|water_opacity=0x134|water_reach=0x150|water_slope=0x110|water_technique=6|water_tile=0xb8
 wc/rope#882572b8|color|color_technique=5|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 wc/shadowcaster#882572b8|color+surface|color_technique=3|gloss_range=176|surface_technique=3|tint_color=160|tint_mask=A0AB1041|tint_mask_channel=a
 wc/vegetation#882572b8|color|color_technique=3|tint_color=160|tint_mask=199A03D3|tint_mask_channel=r
