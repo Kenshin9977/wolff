@@ -362,8 +362,7 @@ bool InstallIndex::SaveMapped(const fs::path& Path, const std::string& Key) cons
         std::ofstream F(Temp, std::ios::binary | std::ios::trunc);
         if (!F.write(Out.data(), (std::streamsize)Out.size())) return false;
     }
-    fs::rename(Temp, Path, Ec);
-    return !Ec;
+    return detail::ReplaceMapped(Temp, Path);
 }
 
 void InstallIndex::Read(size_t Zone, std::vector<IndexedAsset>& Out, std::vector<AssetWeight>* Weights) const
