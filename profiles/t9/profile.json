@@ -92,5 +92,9 @@
     "asset_count": "0x18",
     "assets": "0x20",
     "note": "found by disassembly: the asset list pointer's offset + 8; TreyarchZoneFormat.h"
+  },
+  "export": {
+    "both_marker_assets": true,
+    "both_marker_assets_note": "a SUB* row (a pointer taking the resident marker too, which only an asset loader inserts) is an asset pointer: each of the 1455 pointers tested against -1 and -2 in the 330 readers holding one resolves its back reference with resolve_asset (0xc980040: reads the pointer at the place named; a model's material 0x1bd2de0 at 0x1bd2e32), none with resolve (0xc980080), so the reference names the slot that points at the asset, not the asset"
   }
 }
