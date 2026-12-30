@@ -1,5 +1,8 @@
 # See blocks.proven.txt: Load_weapon's LIST+ at 0x358 / 0x368 and Load_libshader's list at 0x48 align
 # block 15's cursor to 8 before reading, an empty list too (advance 0x28a6b30, mask 7).
+# stringtable|3,5: MWII's 0x7db5be3 `mov ecx, 7; call advance` runs before the cell count is read; the captured asset starts after an empty table show it
+libshader|7
+stringtable|3
+stringtable|5
 weapon|79
 weapon|80
-libshader|7

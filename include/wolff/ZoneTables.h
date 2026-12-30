@@ -216,10 +216,10 @@ namespace wolff::ZoneTables
         {
             uint32_t ListIndex = 0;                          // its slot in the asset list
             int64_t Pos = 0;                                 // where its walk starts in the zone
-            std::vector<std::pair<int, int64_t>> Cursors;    // block -> cursor, by block
-            // block -> where its last read placed (or slot a pointer reserved) ended, by block: the
-            // cursor without the alignment an empty allocation adds, which an asset-relative
-            // reference counts from (ResolveLinks)
+            std::vector<std::pair<int, int64_t>> Cursors;    // block -> cursor, by block: what an asset-relative reference counts from
+            // block -> where its last read placed (or slot a pointer reserved) ended: the cursor
+            // without the alignment an empty list adds. Read by nothing here since that alignment
+            // was found to count; still written, for the versions that read it in a resume file
             std::vector<std::pair<int, int64_t>> Starts;
         };
         std::vector<ResumePoint> Resume;

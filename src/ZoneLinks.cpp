@@ -77,10 +77,8 @@ namespace
     // does not grow). A later back reference to that slot means that data: BO3 view models share
     // their LODs this way. The slot is where the block's cursor stood when the pointer was met,
     // right before its data's first read: the end of the block's last placed read, aligned.
-    // Reserved, when given, gets each slot as {the read it comes before, its offset}.
     std::unordered_map<int64_t, int64_t> ResidentSlots(const ZoneResult& R, const StreamRules& Rs,
-                                                       ByteView Zone,
-                                                       std::vector<std::pair<size_t, int64_t>>* Reserved = nullptr)
+                                                       ByteView Zone)
     {
         std::unordered_map<int64_t, int64_t> Slots;
         if (Zone.empty() || Rs.ResidentSize <= 0 || Rs.ResidentAlign <= 0) return Slots;
@@ -115,7 +113,6 @@ namespace
             {
                 Cursor = (Cursor + Rs.ResidentAlign - 1) / Rs.ResidentAlign * Rs.ResidentAlign;
                 Slots.emplace(Cursor, Events[E].second);
-                if (Reserved != nullptr) Reserved->emplace_back(K, Cursor);
                 Cursor += Rs.ResidentSize;
             }
             if (K < R.ReadMem.size() && R.ReadMem[K] >= 0 && (int)(R.ReadMem[K] >> 40) == Rs.ResidentBlock)
@@ -159,57 +156,25 @@ ResolvedLinks ResolveLinks(const ZoneResult& R, const StreamRules& Rs, bool Dere
     const int64_t Entry = Rs.PointerSize == 4 ? 8 : 16;   // XAsset {type, header}
     const int64_t ListAt = R.Start4 - Entry * (int64_t)R.AssetHeads.size();
     const BlockMap Memory(R);
-    std::vector<std::pair<size_t, int64_t>> Reserved;   // resident slots: the read each precedes, offset
     std::unordered_map<int64_t, int64_t> Slots;
     if (Hints && Hints->Points)
         for (const auto& [Off, Data] : R.Slots) Slots.emplace(Off, Data);   // as the walks reserved them
     else
-        Slots = ResidentSlots(R, Rs, Zone, &Reserved);
-    // stream.backref_asset_bit (IW8): such a reference counts from where the zone-level asset
-    // holding the field began in its block; each root asset's block cursors at its first read.
-    // A cursor counts the resident slots reserved up to there too, its own included (MWIII: the
-    // -3 images a gfx_map holds take 8 bytes of block 15 each, no read; mp_jup_shipment_iw9's
-    // map_ents begins 0x2c past its last read)
+        Slots = ResidentSlots(R, Rs, Zone);
+    // stream.backref_asset_bit (IW8 and later): such a reference counts from where the zone-level
+    // asset holding the field began in its block: the game keeps every block's position when it
+    // begins one (IW8 0x2d88fc0, MWII 0x2848c60, MWIII 0x314bce0, Vanguard 0x21ebc52), so what moved
+    // it without a read counts too, the slots pointers reserved and the alignment of empty lists.
+    // The walk's cursors there are its resume points'.
     std::vector<std::pair<int64_t, std::vector<int64_t>>> AssetStarts;   // root position -> cursors
-    if (Rs.AssetBit > 0 && Hints && Hints->Points)
+    if (Rs.AssetBit > 0)
     {
-        // a partial walk's: where each block's last read ended at its resume points
-        for (const auto& P : *Hints->Points)
+        for (const auto& P : Hints && Hints->Points ? *Hints->Points : R.Resume)
         {
             std::vector<int64_t> Cursor((size_t)std::max(Rs.StreamBlocks, 1), 0);
-            for (const auto& [B, C] : P.Starts)
+            for (const auto& [B, C] : P.Cursors)
                 if (B >= 0 && B < (int)Cursor.size()) Cursor[(size_t)B] = C;
             AssetStarts.emplace_back(P.Pos, std::move(Cursor));
-        }
-    }
-    else if (Rs.AssetBit > 0)
-    {
-        std::unordered_map<int64_t, size_t> FirstRead;
-        for (size_t K = 0; K < R.ReadPos.size(); K++) FirstRead.try_emplace(R.ReadPos[K], K);
-        std::vector<std::pair<size_t, int64_t>> Roots;   // first read, position
-        for (const auto& I : R.Instances)
-            if (I.Parent < 0)
-                if (const auto It = FirstRead.find(I.Pos); It != FirstRead.end()) Roots.emplace_back(It->second, I.Pos);
-        std::sort(Roots.begin(), Roots.end());
-        std::vector<int64_t> Cursor((size_t)std::max(Rs.StreamBlocks, 1), 0);
-        if (Rs.StartBlock >= 0 && Rs.StartBlock < (int)Cursor.size()) Cursor[(size_t)Rs.StartBlock] = R.Start4;
-        const bool SlotBlock = Rs.ResidentBlock >= 0 && Rs.ResidentBlock < (int)Cursor.size();
-        size_t S = 0;   // the next reserved slot
-        const auto Reserve = [&](size_t Before) {
-            for (; S < Reserved.size() && Reserved[S].first <= Before; S++)
-                if (SlotBlock) Cursor[(size_t)Rs.ResidentBlock] = Reserved[S].second + Rs.ResidentSize;
-        };
-        size_t K = Roots.empty() ? R.Reads.size() : Roots[0].first;
-        for (const auto& [First, Pos] : Roots)
-        {
-            for (; K < First && K < R.ReadMem.size(); K++)
-            {
-                Reserve(K);
-                if (R.ReadMem[K] >= 0 && (size_t)(R.ReadMem[K] >> 40) < Cursor.size())
-                    Cursor[(size_t)(R.ReadMem[K] >> 40)] = (R.ReadMem[K] & 0xFFFFFFFFFFll) + (R.Reads[K] < 0 ? -R.Reads[K] : R.Reads[K]);
-            }
-            Reserve(First);
-            AssetStarts.emplace_back(Pos, Cursor);
         }
         std::sort(AssetStarts.begin(), AssetStarts.end(), [](const auto& A, const auto& B) { return A.first < B.first; });
     }
@@ -414,7 +379,7 @@ std::set<size_t> MissingOwners(const ZoneResult& M, const StreamRules& Rs,
         {
             const size_t Holder = Walk.OwnerOf(Field);
             if (Holder == SIZE_MAX) continue;
-            for (const auto& [B, C] : Walk.ResumePoints()[Holder].Starts)
+            for (const auto& [B, C] : Walk.ResumePoints()[Holder].Cursors)
                 if (B == Block) Off += C;
         }
         if (Block == Rs.StartBlock && Off >= ListAt && Off < M.Start4)

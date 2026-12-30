@@ -17,6 +17,8 @@ f7dd82e0|5
 f7dd9d60|149
 f7e19870|2
 libshader|7
+stringtable|3
+stringtable|5
 weapon|72
 weapon|79
 weapon|82
