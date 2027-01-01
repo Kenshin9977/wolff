@@ -2,6 +2,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
+
+#include <emmintrin.h>
 
 namespace wolff::detail
 {
@@ -144,6 +147,56 @@ static void s20_expand32(uint8_t *k,
 }
 
 
+// The state's words of block 0, as s20_expand32 lays them out
+static void s20_state32(uint8_t *k, uint8_t n[16], uint32_t x[16])
+{
+  static const uint32_t o[4] = { 0x61707865, 0x3320646e, 0x79622d32, 0x6b206574 };
+  for (int i = 0; i < 4; ++i) {
+    x[5 * i] = o[i];
+    x[1 + i] = s20_littleendian(k + 4 * i);
+    x[6 + i] = s20_littleendian(n + 4 * i);
+    x[11 + i] = s20_littleendian(k + 16 + 4 * i);
+  }
+}
+
+// Four keystream blocks at once, from block on, xored into the 256 bytes at buf: word i of each of
+// the four blocks in v[i]
+static void s20_xor4(const uint32_t state[16], uint32_t block, uint8_t *buf)
+{
+  __m128i x[16], v[16];
+  for (int i = 0; i < 16; ++i)
+    x[i] = _mm_set1_epi32((int)state[i]);
+  x[8] = _mm_add_epi32(_mm_set1_epi32((int)block), _mm_set_epi32(3, 2, 1, 0));
+  for (int i = 0; i < 16; ++i)
+    v[i] = x[i];
+  const auto mix = [&v](int to, int a, int b, auto shift) {
+    const __m128i s = _mm_add_epi32(v[a], v[b]);
+    v[to] = _mm_xor_si128(v[to], _mm_or_si128(_mm_slli_epi32(s, decltype(shift)::value), _mm_srli_epi32(s, 32 - decltype(shift)::value)));
+  };
+  const auto quarter = [&mix](int a, int b, int c, int d) {
+    mix(b, a, d, std::integral_constant<int, 7>());
+    mix(c, b, a, std::integral_constant<int, 9>());
+    mix(d, c, b, std::integral_constant<int, 13>());
+    mix(a, d, c, std::integral_constant<int, 18>());
+  };
+  for (int i = 0; i < 10; ++i) {
+    quarter(0, 4, 8, 12), quarter(5, 9, 13, 1), quarter(10, 14, 2, 6), quarter(15, 3, 7, 11);
+    quarter(0, 1, 2, 3), quarter(5, 6, 7, 4), quarter(10, 11, 8, 9), quarter(15, 12, 13, 14);
+  }
+  for (int i = 0; i < 16; i += 4) {
+    const __m128i a = _mm_add_epi32(v[i], x[i]), b = _mm_add_epi32(v[i + 1], x[i + 1]);
+    const __m128i c = _mm_add_epi32(v[i + 2], x[i + 2]), d = _mm_add_epi32(v[i + 3], x[i + 3]);
+    const __m128i ab0 = _mm_unpacklo_epi32(a, b), ab1 = _mm_unpackhi_epi32(a, b);
+    const __m128i cd0 = _mm_unpacklo_epi32(c, d), cd1 = _mm_unpackhi_epi32(c, d);
+    const __m128i rows[4] = { _mm_unpacklo_epi64(ab0, cd0), _mm_unpackhi_epi64(ab0, cd0),
+                              _mm_unpacklo_epi64(ab1, cd1), _mm_unpackhi_epi64(ab1, cd1) };
+    for (int b4 = 0; b4 < 4; ++b4) {
+      __m128i *at = reinterpret_cast<__m128i *>(buf + 64 * b4 + 4 * i);
+      _mm_storeu_si128(at, _mm_xor_si128(_mm_loadu_si128(at), rows[b4]));
+    }
+  }
+}
+
 // Performs up to 2^32-1 bytes of encryption or decryption under a
 // 128- or 256-bit key and 64-byte nonce.
 enum s20_status_t s20_crypt(uint8_t *key,
@@ -175,6 +228,16 @@ enum s20_status_t s20_crypt(uint8_t *key,
   // Set up the low 8 bytes of n with the unique message number
   for (i = 0; i < 8; ++i)
     n[i] = nonce[i];
+
+  // whole runs of four blocks from a block's start, four at a time
+  if (keylen == S20_KEYLEN_256 && si % 64 == 0) {
+    uint32_t state[16];
+    s20_state32(key, n, state);
+    while (buflen >= 256) {
+      s20_xor4(state, si / 64, buf);
+      si += 256, buf += 256, buflen -= 256;
+    }
+  }
 
   // If we're not on a block boundary, compute the first keystream
   // block. This will make the primary loop (below) cleaner

@@ -204,9 +204,12 @@ namespace FastFileInternal
         }
     }
 
-    // The project's SHA-1 hands back hex, and the table wants the twenty raw bytes
+    // The twenty raw bytes of Data's SHA-1: Windows' own (the processor's instructions), else the
+    // project's, which hands back hex. FastFile.Treyarch.cpp
+    bool Sha1Windows(const uint8_t* Data, size_t Length, uint8_t* Digest);
     inline void Sha1Raw(const uint8_t* Data, size_t Length, uint8_t* Digest)
     {
+        if (Sha1Windows(Data, Length, Digest)) return;
         detail::SHA1 Hash;
         Hash.update(std::string((const char*)Data, Length));
         const auto Hex = Hash.final();
@@ -258,10 +261,11 @@ namespace FastFileInternal
     // One zlib stream at the start of Source inflated straight into Out's end (InflateAppend's
     // sizes): no buffer of its own nor a copy of what it inflates (the room a ZoneBytes grows by is
     // its section's zero pages, only what is inflated written)
-    inline bool InflateInPlace(ByteView Source, ZoneBytes& Out, std::string& Error, size_t* Used)
+    // Guess: the room tried first (0: four times the input)
+    inline bool InflateInPlace(ByteView Source, ZoneBytes& Out, std::string& Error, size_t* Used, size_t Guess = 0)
     {
         const size_t Most = Source.size() * MaxInflateRatio + 64;
-        size_t Room = std::min(std::max<size_t>(Source.size() * 4, 1 << 20), Most);
+        size_t Room = std::min(Guess != 0 ? Guess : std::max<size_t>(Source.size() * 4, 1 << 20), Most);
         for (const size_t Had = Out.size();;)
         {
             Out.resize(Had + Room);
@@ -270,7 +274,7 @@ namespace FastFileInternal
             if (R == LIBDEFLATE_SUCCESS)
             {
                 Out.resize(Had + Got);
-                *Used = In;
+                if (Used != nullptr) *Used = In;
                 return true;
             }
             Out.resize(Had);

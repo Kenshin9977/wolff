@@ -11,17 +11,26 @@
 #include "Salsa20.h"
 
 #include <algorithm>
+#include <array>
 #include <execution>
 #include <fstream>
 #include <future>
 #include <filesystem>
 #include <format>
+#include <numeric>
 
 #include <miniz/miniz.h>
+
+#include <bcrypt.h>
 
 namespace wolff {
 
 using namespace FastFileInternal;
+
+bool FastFileInternal::Sha1Windows(const uint8_t* Data, size_t Length, uint8_t* Digest)
+{
+    return BCRYPT_SUCCESS(BCryptHash(BCRYPT_SHA1_ALG_HANDLE, nullptr, 0, const_cast<PUCHAR>(Data), (ULONG)Length, Digest, 20));
+}
 
 bool FastFile::DecompressTreyarchT6(const std::string& FilePath, const FastFileInfo& Info, ZoneBytes& Zone, std::string& Error,
                                     const Context& Ctx)
@@ -66,19 +75,14 @@ bool FastFile::DecompressTreyarchT6(const std::string& FilePath, const FastFileI
     std::vector<uint8_t> Table(T6IVTableSize, 0);
     FillIVTable(Table.data(), Table.size(), Name);
 
-    // Blocks are handed to four streams in rotation, and each stream keeps its own place
-    // in the hash table
-    size_t HashIndex[T6Streams] = { 0, 0, 0, 0 };
-    size_t BlockNumber = 0;
-    size_t Position = HeaderSize;
-    std::vector<uint8_t> Block;
-
-    // The table is indexed by hash block first, then by stream
-    const auto EntryFor = [](size_t Index, size_t Stream)
+    // where each block is: their sizes alone are in clear
+    struct Ciphered
     {
-        return (Index * T6Streams + Stream) * T6IVEntrySize;
+        size_t Position = 0;
+        size_t Size = 0;
     };
-
+    std::vector<Ciphered> Blocks;
+    size_t Position = HeaderSize;
     while (Position + sizeof(int32_t) <= File.size())
     {
         // The game reads the file through a 0x80000-byte buffer: a block size that would straddle
@@ -101,56 +105,108 @@ bool FastFile::DecompressTreyarchT6(const std::string& FilePath, const FastFileI
         if (Size < 0 || Position + (size_t)Size > File.size())
         {
             Error = std::format("block {} declares {} bytes, which runs past the end of the file",
-                (unsigned long long)BlockNumber, Size);
+                (unsigned long long)Blocks.size(), Size);
             return false;
         }
 
-        Block.assign(File.begin() + Position, File.begin() + Position + Size);
+        Blocks.push_back({ Position, (size_t)Size });
         Position += Size;
-
-        const auto Stream = BlockNumber % T6Streams;
-
-        // The nonce is the first eight bytes of this stream's current hash block
-        uint8_t Nonce[8] = {};
-        std::memcpy(Nonce, Table.data() + EntryFor(HashIndex[Stream], Stream), sizeof(Nonce));
-
-        uint8_t Key[T6KeySize];
-        std::memcpy(Key, T6Key.data(), sizeof(Key));
-
-        if (detail::s20_crypt(Key, detail::S20_KEYLEN_256, Nonce, 0, Block.data(), (uint32_t)Block.size()) != detail::S20_SUCCESS)
-        {
-            Error = std::format("could not decrypt block {}", (unsigned long long)BlockNumber);
-            return false;
-        }
-
-        // The digest is of the still-compressed cipher output. The stream then moves to its
-        // NEXT hash block and XORs the digest into that one (not the one just used) - getting
-        // either wrong desyncs at the fifth block, the first to read a block feedback touched.
-        uint8_t Digest[T6IVEntrySize] = {};
-        Sha1Raw(Block.data(), Block.size(), Digest);
-
-        HashIndex[Stream] = (HashIndex[Stream] + 1) % T6HashBlockCount;
-
-        auto* Next = Table.data() + EntryFor(HashIndex[Stream], Stream);
-
-        for (size_t i = 0; i < sizeof(Digest); i++)
-        {
-            Next[i] ^= Digest[i];
-        }
-
-        // What comes out is deflate compressed, and the zone grows as we go since the
-        // header does not say how large it will be
-        if (!InflateInto(Block, Zone, Error, true))
-        {
-            Error = std::format("block at 0x{:x} did not inflate after decryption ({}), first bytes {:02X} {:02X} {:02X} {:02X}",
-                (unsigned long long)(Position - Size - sizeof(Size)), Error.c_str(),
-                Block[0], Block.size() > 1 ? Block[1] : 0,
-                Block.size() > 2 ? Block[2] : 0, Block.size() > 3 ? Block[3] : 0);
-            return false;
-        }
-
-        BlockNumber++;
     }
+
+    // The table is indexed by hash block first, then by stream
+    const auto EntryFor = [](size_t Index, size_t Stream)
+    {
+        return (Index * T6Streams + Stream) * T6IVEntrySize;
+    };
+
+    // Blocks are handed to four streams in rotation, each with its own entries of the table and its
+    // own place in it: the streams are decrypted side by side, in place, each in its order
+    std::array<size_t, T6Streams> Streams{};
+    std::iota(Streams.begin(), Streams.end(), (size_t)0);
+    std::array<std::string, T6Streams> Undecrypted;
+    std::for_each(std::execution::par, Streams.begin(), Streams.end(), [&](size_t Stream) {
+        size_t HashIndex = 0;
+        for (size_t N = Stream; N < Blocks.size(); N += T6Streams)
+        {
+            uint8_t* Block = File.data() + Blocks[N].Position;
+
+            // The nonce is the first eight bytes of this stream's current hash block
+            uint8_t Nonce[8] = {};
+            std::memcpy(Nonce, Table.data() + EntryFor(HashIndex, Stream), sizeof(Nonce));
+
+            uint8_t Key[T6KeySize];
+            std::memcpy(Key, T6Key.data(), sizeof(Key));
+
+            if (detail::s20_crypt(Key, detail::S20_KEYLEN_256, Nonce, 0, Block, (uint32_t)Blocks[N].Size) != detail::S20_SUCCESS)
+            {
+                Undecrypted[Stream] = std::format("could not decrypt block {}", (unsigned long long)N);
+                return;
+            }
+
+            // The digest is of the still-compressed cipher output. The stream then moves to its
+            // NEXT hash block and XORs the digest into that one (not the one just used) - getting
+            // either wrong desyncs at the fifth block, the first to read a block feedback touched.
+            uint8_t Digest[T6IVEntrySize] = {};
+            Sha1Raw(Block, Blocks[N].Size, Digest);
+
+            HashIndex = (HashIndex + 1) % T6HashBlockCount;
+
+            auto* Next = Table.data() + EntryFor(HashIndex, Stream);
+
+            for (size_t i = 0; i < sizeof(Digest); i++)
+            {
+                Next[i] ^= Digest[i];
+            }
+        }
+    });
+    for (const std::string& Why : Undecrypted)
+        if (!Why.empty())
+        {
+            Error = Why;
+            return false;
+        }
+
+    // What comes out is deflate compressed, how large nobody says: a run of blocks at a time inflated
+    // side by side, each run into its own bytes, then put one after the other
+    struct Run
+    {
+        size_t First = 0;
+        size_t At = 0;
+        std::vector<uint8_t> Bytes;
+        std::string Error;
+    };
+    constexpr size_t RunBlocks = 128;
+    std::vector<Run> Runs((Blocks.size() + RunBlocks - 1) / RunBlocks);
+    for (size_t K = 0; K < Runs.size(); K++) Runs[K].First = K * RunBlocks;
+    std::for_each(std::execution::par, Runs.begin(), Runs.end(), [&](Run& Each) {
+        for (size_t N = Each.First; N < std::min(Each.First + RunBlocks, Blocks.size()); N++)
+        {
+            const uint8_t* Block = File.data() + Blocks[N].Position;
+            const size_t Size = Blocks[N].Size;
+            std::string Why;
+            if (InflateAppend(ByteView(Block, Size), Each.Bytes, Why, true)) continue;
+            Each.Error = std::format("block at 0x{:x} did not inflate after decryption ({}), first bytes {:02X} {:02X} {:02X} {:02X}",
+                (unsigned long long)(Blocks[N].Position - sizeof(int32_t)), Why.c_str(),
+                Block[0], Size > 1 ? Block[1] : 0, Size > 2 ? Block[2] : 0, Size > 3 ? Block[3] : 0);
+            return;
+        }
+    });
+    size_t Total = Zone.size();
+    for (Run& Each : Runs)
+    {
+        if (!Each.Error.empty())
+        {
+            Error = Each.Error;
+            return false;
+        }
+        Each.At = Total;
+        Total += Each.Bytes.size();
+    }
+    Zone.resize(Total);
+    std::for_each(std::execution::par, Runs.begin(), Runs.end(), [&](Run& Each) {
+        if (!Each.Bytes.empty()) std::memcpy(Zone.data() + Each.At, Each.Bytes.data(), Each.Bytes.size());
+        Each.Bytes = {};
+    });
 
     if (Zone.empty())
     {

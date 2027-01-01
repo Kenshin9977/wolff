@@ -16,6 +16,8 @@
 #include <mutex>
 #include <shared_mutex>
 
+#include <miniz/miniz.h>
+
 namespace wolff {
 
 using namespace FastFileInternal;
@@ -622,7 +624,7 @@ bool FastFile::Decompress(const std::string& FilePath, ZoneBytes& Zone, std::str
     }
 
     // The stream whole, a hash block stepped over after every group (Ghosts' signed zones)
-    std::vector<uint8_t> Stream;
+    ZoneBytes Stream;   // (not zeroed first)
     {
         _fseeki64(Handle.get(), 0, SEEK_END);
         const int64_t End = _ftelli64(Handle.get());
@@ -647,9 +649,23 @@ bool FastFile::Decompress(const std::string& FilePath, ZoneBytes& Zone, std::str
         return false;
     }
 
-    // The zone size is not in the header: inflated whole into a guess grown until it holds it
+    // The zone size is not in the header: inflated whole into a guess grown until it holds it. The guess is the
+    // size the zone itself starts with (XFile's, its own header not counted), when it reads as one
+    size_t Guess = Stream.size() * 3;
+    {
+        mz_stream Z{};
+        uint32_t Size = 0;
+        Z.next_in = Stream.data(), Z.avail_in = (unsigned)std::min<size_t>(Stream.size(), 1 << 16);
+        Z.next_out = (unsigned char*)&Size, Z.avail_out = sizeof(Size);
+        if (mz_inflateInit(&Z) == MZ_OK)
+        {
+            mz_inflate(&Z, MZ_SYNC_FLUSH);
+            if (Z.avail_out == 0 && Size > Stream.size() && Size / 16 < Stream.size()) Guess = (size_t)Size + 0x10000;
+            mz_inflateEnd(&Z);
+        }
+    }
     std::string Why;
-    if (!InflateAppend(ByteView(Stream.data(), Stream.size()), Zone, Why, false, Stream.size() * 3))
+    if (!InflateInPlace(ByteView(Stream.data(), Stream.size()), Zone, Why, nullptr, Guess))
     {
         Error = "inflate failed: " + Why;
         return false;
